@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MVP Upload</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; max-width: 760px; margin: 24px auto; padding: 0 12px; }
+    h1 { margin: 0 0 8px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, select, button { width: 100%; margin-top: 6px; padding: 10px; font-size: 14px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; background: #0b6bcb; color: white; font-weight: 600; }
+    .hint { margin-top: 10px; color: #5f6368; font-size: 13px; }
+    .error { white-space: pre-wrap; color: #b3261e; margin-top: 12px; }
+    .roi { margin-top: 12px; border: 1px dashed #78a2d6; border-radius: 8px; padding: 8px; font-size: 13px; color: #456; }
+  </style>
+</head>
+<body>
+  <h1>上传测试页</h1>
+  <p>流程：拍照/选图 -> OCR提取功率 -> 一口价计算 -> 结果页</p>
+  <div class="card">
+    <label for="image">铭牌图片（拍照优先）</label>
+    <input id="image" type="file" accept="image/*" capture="environment" />
+
+    <div class="roi">建议将铭牌放在画面中间区域，减少反光干扰。</div>
+
+    <label for="deviceType">设备类型</label>
+    <select id="deviceType">
+      <option value="AIR_CONDITIONER_INVERTER">空调(变频)</option>
+      <option value="REFRIGERATOR">冰箱</option>
+      <option value="ELECTRIC_WATER_HEATER">电热水器</option>
+      <option value="WASHING_MACHINE">洗衣机</option>
+      <option value="COOKING_HEATING">烹饪/制热类</option>
+      <option value="HAIR_DRYER">吹风机</option>
+      <option value="CUSTOM">自定义</option>
+    </select>
+
+    <label for="hoursPerDay">每天使用小时</label>
+    <input id="hoursPerDay" type="number" value="8" min="0.5" max="24" step="0.5" />
+
+    <label for="days">计费天数</label>
+    <input id="days" type="number" value="30" min="1" max="31" step="1" />
+
+    <label for="landlordRate">房东一口价（元/度）</label>
+    <input id="landlordRate" type="number" value="1.5" min="0.1" max="10" step="0.01" />
+
+    <button id="submitBtn" type="button">上传并开始识别</button>
+    <div class="hint">低于置信度阈值或未命中功率时，会在结果页弹出手动输入功率。</div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const submitBtn = byId("submitBtn");
+    const error = byId("error");
+
+    submitBtn.addEventListener("click", async () => {
+      error.textContent = "";
+      const file = byId("image").files?.[0];
+      if (!file) {
+        error.textContent = "请先选择或拍摄一张铭牌图片。";
+        return;
+      }
+
+      const formSnapshot = {
+        device_type: byId("deviceType").value,
+        hours_per_day: Number(byId("hoursPerDay").value),
+        days: Number(byId("days").value),
+        landlord_rate_yuan_per_kwh: Number(byId("landlordRate").value)
+      };
+      sessionStorage.setItem("prototype_form", JSON.stringify(formSnapshot));
+
+      const fd = new FormData();
+      fd.append("image", file);
+      fd.append("device_type", formSnapshot.device_type);
+      fd.append("hours_per_day", String(formSnapshot.hours_per_day));
+      fd.append("days", String(formSnapshot.days));
+      fd.append("landlord_rate_yuan_per_kwh", String(formSnapshot.landlord_rate_yuan_per_kwh));
+      fd.append("roi_x", "0.15");
+      fd.append("roi_y", "0.2");
+      fd.append("roi_w", "0.7");
+      fd.append("roi_h", "0.6");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "识别中...";
+      try {
+        const res = await fetch("/api/v1/prototype/estimate", { method: "POST", body: fd });
+        const payload = await res.json();
+        if (!res.ok && payload.detail) {
+          error.textContent = typeof payload.detail === "string" ? payload.detail : JSON.stringify(payload.detail);
+          return;
+        }
+        if (!payload.request_id) {
+          error.textContent = "服务返回异常，缺少 request_id。";
+          return;
+        }
+        sessionStorage.setItem("estimate_payload", JSON.stringify(payload));
+        location.href = `/prototype/processing.html?request_id=${encodeURIComponent(payload.request_id)}`;
+      } catch (e) {
+        error.textContent = e instanceof Error ? e.message : "请求失败";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "上传并开始识别";
+      }
+    });
+  </script>
+</body>
+</html>
+

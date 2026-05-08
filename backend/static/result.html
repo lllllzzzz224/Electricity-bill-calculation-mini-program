@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MVP Result</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; max-width: 820px; margin: 24px auto; padding: 0 12px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+    .big { font-size: 30px; font-weight: 700; color: #0a7f3f; }
+    .muted { color: #5f6368; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f6f8fa; border-radius: 8px; padding: 10px; }
+    .btn { border: 0; border-radius: 8px; padding: 10px 12px; cursor: pointer; font-weight: 600; }
+    .btn-main { background: #0b6bcb; color: white; }
+    .btn-lite { background: #e6edf7; color: #15334d; }
+    .modal-mask {
+      position: fixed; inset: 0; display: none; place-items: center;
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .modal {
+      width: min(420px, calc(100% - 24px)); background: white; border-radius: 12px; padding: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+    }
+    input { width: 100%; margin-top: 6px; padding: 9px; font-size: 14px; }
+    .err { margin-top: 10px; color: #b3261e; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>计算反馈页</h1>
+  <p><a href="/prototype/upload.html">返回上传页</a></p>
+
+  <div class="card">
+    <h3>OCR提取结果</h3>
+    <p id="status"></p>
+    <p id="power"></p>
+    <p class="muted" id="confidence"></p>
+    <pre id="ocrText"></pre>
+  </div>
+
+  <div class="card">
+    <h3>一口价估算</h3>
+    <div class="big" id="defaultBill">-</div>
+    <p id="rangeBill"></p>
+    <p class="muted" id="fallbackMessage"></p>
+    <button class="btn btn-lite" id="manualBtn" type="button">手动输入功率</button>
+  </div>
+
+  <div class="modal-mask" id="manualMask">
+    <div class="modal">
+      <h3>手动输入功率</h3>
+      <p class="muted">受光线影响识别不稳定时，请手动输入（100-5000W）。</p>
+      <label>功率（W）</label>
+      <input id="manualPower" type="number" min="100" max="5000" step="1" />
+      <div style="display:flex; gap: 8px; margin-top: 12px;">
+        <button class="btn btn-main" id="manualSubmit" type="button">确认计算</button>
+        <button class="btn btn-lite" id="manualCancel" type="button">取消</button>
+      </div>
+      <div class="err" id="manualErr"></div>
+    </div>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const status = byId("status");
+    const power = byId("power");
+    const confidence = byId("confidence");
+    const ocrText = byId("ocrText");
+    const defaultBill = byId("defaultBill");
+    const rangeBill = byId("rangeBill");
+    const fallbackMessage = byId("fallbackMessage");
+    const manualMask = byId("manualMask");
+    const manualBtn = byId("manualBtn");
+    const manualSubmit = byId("manualSubmit");
+    const manualCancel = byId("manualCancel");
+    const manualPower = byId("manualPower");
+    const manualErr = byId("manualErr");
+
+    function openManual() { manualMask.style.display = "grid"; }
+    function closeManual() { manualMask.style.display = "none"; manualErr.textContent = ""; }
+    manualBtn.addEventListener("click", openManual);
+    manualCancel.addEventListener("click", closeManual);
+
+    function renderBill(resp) {
+      if (!resp?.bill) {
+        defaultBill.textContent = "-";
+        rangeBill.textContent = "";
+        return;
+      }
+      defaultBill.textContent = `默认估算 ¥ ${Number(resp.bill.default_yuan).toFixed(2)}`;
+      rangeBill.textContent = `区间 ¥ ${Number(resp.bill.min_yuan).toFixed(2)} ~ ¥ ${Number(resp.bill.max_yuan).toFixed(2)}`;
+    }
+
+    async function loadResult() {
+      const requestId = new URLSearchParams(location.search).get("request_id");
+      let data = null;
+      const cached = sessionStorage.getItem("result_payload");
+      if (cached) {
+        try { data = JSON.parse(cached); } catch (_) {}
+      }
+      if (!data && requestId) {
+        const r = await fetch(`/api/v1/prototype/result/${encodeURIComponent(requestId)}`);
+        const j = await r.json();
+        if (j.success) data = j.data;
+      }
+      if (!data) {
+        status.textContent = "未找到结果，请返回上传页重试。";
+        return;
+      }
+
+      status.textContent = data.success ? "识别成功" : "识别未达标，已进入手动兜底";
+      power.textContent = data.power_w ? `功率：${Number(data.power_w).toFixed(2)}W` : "功率：未提取";
+      confidence.textContent = data.confidence !== undefined ? `置信度：${data.confidence}` : "";
+      ocrText.textContent = data.ocr_text || data.message || "";
+      fallbackMessage.textContent = data.fallback_required ? (data.message || "请手动输入功率") : "";
+      renderBill(data);
+
+      if (data.fallback_required) {
+        openManual();
+      }
+    }
+
+    manualSubmit.addEventListener("click", async () => {
+      manualErr.textContent = "";
+      const p = Number(manualPower.value);
+      if (!Number.isFinite(p) || p < 100 || p > 5000) {
+        manualErr.textContent = "请输入 100-5000W 的有效功率。";
+        return;
+      }
+      const form = JSON.parse(sessionStorage.getItem("prototype_form") || "{}");
+      const body = {
+        power_w: p,
+        hours_per_day: Number(form.hours_per_day || 8),
+        days: Number(form.days || 30),
+        landlord_rate_yuan_per_kwh: Number(form.landlord_rate_yuan_per_kwh || 1.5),
+        device_type: form.device_type || "CUSTOM"
+      };
+      const res = await fetch("/api/v1/billing/simple", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        manualErr.textContent = j.detail || "手动计算失败";
+        return;
+      }
+      closeManual();
+      status.textContent = "已改为手动功率计算";
+      power.textContent = `功率：${p.toFixed(2)}W（手动）`;
+      confidence.textContent = "";
+      fallbackMessage.textContent = "手动功率已生效";
+      renderBill(j);
+    });
+
+    loadResult().catch((e) => {
+      status.textContent = e instanceof Error ? e.message : "加载失败";
+    });
+  </script>
+</body>
+</html>
+

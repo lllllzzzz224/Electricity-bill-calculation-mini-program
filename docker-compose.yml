@@ -1,0 +1,14 @@
+services:
+  ocr_api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: electricity-ocr-api
+    ports:
+      - "8787:8787"
+    environment:
+      OCR_CONF_THRESHOLD: "0.70"
+    restart: unless-stopped
+    mem_limit: 1500m
+    cpus: 1.5
+

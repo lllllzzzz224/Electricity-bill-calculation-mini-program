@@ -13,6 +13,8 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 tmp_uploads/
+server.out.log
+server.err.log
 
 # Node
 node_modules/
@@ -30,6 +32,9 @@ coverage/
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv/
+backend/.venv/
+backend/__pycache__/
 
 # Package manager
 package-lock.json

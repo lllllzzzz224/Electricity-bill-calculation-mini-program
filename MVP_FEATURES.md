@@ -1,42 +1,30 @@
-# MVP 功能拆分（精计算 + 简单计算）
+# MVP Features Snapshot
 
-## 已在本分支实现
+## Implemented in this branch
 
-1. 核心输入模型
-- 功率（W）
-- 每日使用时长（小时）
-- 使用天数
-- 设备类型（不暴露负载系数）
+1. FastAPI single-service backend for prototype flow.
+2. Single OCR engine policy (`PaddleOCR-slim` only).
+3. OpenCV preprocessing pipeline:
+- grayscale
+- CLAHE
+- denoise
+- ROI crop (guide-box priority)
+4. Power extraction strategy:
+- `kW`
+- `W`
+- `V * A` when both appear in the same OCR text line
+5. Fallback behavior:
+- fallback required when no match or confidence `< 0.70`
+- manual power input range enforced: `100-5000W`
+6. Three-page prototype:
+- upload page
+- processing page
+- result page (includes manual input modal)
+7. Docker Compose deployment profile for low-resource server.
 
-2. 设备类型隐式负载系数
-- 空调(变频)、冰箱、电热水器、洗衣机、烹饪/制热类、吹风机、自定义
-- 采用区间 + 默认值（用于生成最小/默认/最大电费）
+## Not in this MVP scope
 
-3. 城市电价规则（主流流动人口城市）
-- 北京
-- 广东（不含深圳，含夏/非夏季阶梯和峰谷倍率）
-- 上海
-- 武汉
-- 长沙
-
-4. 双模式计费引擎
-- `PRECISE`：按城市规则计算，支持阶梯或峰谷+阶梯
-- `SIMPLE`：房东一口价或全国常见区间估算
-
-## 下一步建议分支
-
-1. `feat/P1-002-billing-engine-core`
-- 增加更细节城市特例（如上海峰谷分档加价差异）
-- 增加输入参数校验与错误码
-- 增加单元测试
-
-2. `feat/P1-003-device-type-profile`
-- 优化设备类型映射
-- 接入更多类型（照明、电视、路由器、热泵等）
-- 根据反馈校准默认系数
-
-3. `feat/P2-001-mvp-core-flow-ui`
-- 接入页面流程：拍照->功率->时长->金额
-- 输出“精计算/简单计算”切换
-- 输出结果区间与解释文案
+- Tiered/TOU exact pricing
+- Multi-engine OCR fallback (EasyOCR/Cloud OCR)
+- Full nameplate structured extraction
 

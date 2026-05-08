@@ -5,16 +5,9 @@
   "description": "Core tariff and billing logic for Electricity Bill Helper MVP.",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "demo": "node dist/demo.js",
-    "start:prototype": "node dist/prototype/server.js"
-  },
-  "dependencies": {
-    "express": "^4.21.2",
-    "multer": "^1.4.5-lts.1"
+    "demo": "node dist/demo.js"
   },
   "devDependencies": {
-    "@types/express": "^5.0.1",
-    "@types/multer": "^1.4.12",
     "@types/node": "^22.10.5",
     "typescript": "^5.6.3"
   }
