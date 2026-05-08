@@ -36,8 +36,12 @@ def estimate_simple_bill(
     days: int,
     landlord_rate_yuan_per_kwh: float,
     device_type: str,
+    custom_device_name: str | None = None,
 ) -> Dict[str, object]:
     profile = DEVICE_PROFILES.get(device_type, DEVICE_PROFILES["CUSTOM"])
+    device_label = profile.label
+    if device_type == "CUSTOM" and custom_device_name:
+        device_label = custom_device_name.strip() or profile.label
     min_kwh = _energy_kwh(power_w, hours_per_day, days, profile.load_min)
     default_kwh = _energy_kwh(power_w, hours_per_day, days, profile.load_default)
     max_kwh = _energy_kwh(power_w, hours_per_day, days, profile.load_max)
@@ -55,7 +59,7 @@ def estimate_simple_bill(
         },
         "assumptions": [
             f"landlord_rate={landlord_rate_yuan_per_kwh:.2f} yuan/kWh",
-            f"device={profile.label}",
+            f"device={device_label}",
             f"load_factor={profile.load_min:.2f}~{profile.load_max:.2f}",
         ],
     }
@@ -65,4 +69,3 @@ def validate_manual_power_range(power_w: float) -> Tuple[bool, str]:
     if power_w < 100 or power_w > 5000:
         return False, "manual power must be in range 100-5000W"
     return True, ""
-

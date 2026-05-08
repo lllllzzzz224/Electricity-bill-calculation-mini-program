@@ -132,7 +132,8 @@
         hours_per_day: Number(form.hours_per_day || 8),
         days: Number(form.days || 30),
         landlord_rate_yuan_per_kwh: Number(form.landlord_rate_yuan_per_kwh || 1.5),
-        device_type: form.device_type || "CUSTOM"
+        device_type: form.device_type || "CUSTOM",
+        custom_device_name: form.custom_device_name || null
       };
       const res = await fetch("/api/v1/billing/simple", {
         method: "POST",
@@ -158,4 +159,3 @@
   </script>
 </body>
 </html>
-

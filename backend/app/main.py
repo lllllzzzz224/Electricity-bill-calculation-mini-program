@@ -54,6 +54,7 @@ class BillingSimpleRequest(BaseModel):
     days: int = Field(..., ge=1, le=31)
     landlord_rate_yuan_per_kwh: float = Field(..., gt=0, le=10)
     device_type: str = "CUSTOM"
+    custom_device_name: Optional[str] = None
 
 
 RESULT_STORE: Dict[str, Dict[str, object]] = {}
@@ -79,6 +80,7 @@ def _build_result(
     days: int,
     landlord_rate_yuan_per_kwh: float,
     device_type: str,
+    custom_device_name: Optional[str] = None,
 ) -> EstimateResponse:
     bill_result = estimate_simple_bill(
         power_w=power_w,
@@ -86,6 +88,7 @@ def _build_result(
         days=days,
         landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
         device_type=device_type,
+        custom_device_name=custom_device_name,
     )
     return EstimateResponse(
         success=True,
@@ -139,6 +142,7 @@ def billing_simple(payload: BillingSimpleRequest) -> EstimateResponse:
         days=payload.days,
         landlord_rate_yuan_per_kwh=payload.landlord_rate_yuan_per_kwh,
         device_type=payload.device_type,
+        custom_device_name=payload.custom_device_name,
     )
     _store_result(request_id, result.model_dump())
     return result
@@ -151,6 +155,7 @@ async def estimate(
     days: int = Form(30),
     landlord_rate_yuan_per_kwh: float = Form(1.5),
     device_type: str = Form("CUSTOM"),
+    custom_device_name: Optional[str] = Form(None),
     roi_x: Optional[float] = Form(None),
     roi_y: Optional[float] = Form(None),
     roi_w: Optional[float] = Form(None),
@@ -224,6 +229,7 @@ async def estimate(
         days=days,
         landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
         device_type=device_type,
+        custom_device_name=custom_device_name,
     )
     _store_result(request_id, {
         **response.model_dump(),

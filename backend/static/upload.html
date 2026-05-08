@@ -14,6 +14,11 @@
     .hint { margin-top: 10px; color: #5f6368; font-size: 13px; }
     .error { white-space: pre-wrap; color: #b3261e; margin-top: 12px; }
     .roi { margin-top: 12px; border: 1px dashed #78a2d6; border-radius: 8px; padding: 8px; font-size: 13px; color: #456; }
+    .camera-box { margin-top: 12px; border: 1px solid #dce6f8; border-radius: 10px; padding: 10px; }
+    .camera-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+    video { width: 100%; border-radius: 8px; background: #111; }
+    .btn-lite { background: #e6edf7; color: #15334d; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -22,6 +27,18 @@
   <div class="card">
     <label for="image">铭牌图片（拍照优先）</label>
     <input id="image" type="file" accept="image/*" capture="environment" />
+
+    <div class="camera-box">
+      <div>相机直拍（浏览器支持时可用）</div>
+      <video id="cameraPreview" autoplay playsinline muted hidden></video>
+      <canvas id="cameraCanvas" hidden></canvas>
+      <div class="camera-actions">
+        <button id="openCameraBtn" class="btn-lite" type="button">打开相机</button>
+        <button id="captureBtn" class="btn-lite" type="button">拍照取图</button>
+        <button id="stopCameraBtn" class="btn-lite" type="button">关闭相机</button>
+      </div>
+      <div class="hint">若相机权限被拒或环境不支持，将自动回退到上面的文件选择。</div>
+    </div>
 
     <div class="roi">建议将铭牌放在画面中间区域，减少反光干扰。</div>
 
@@ -35,6 +52,10 @@
       <option value="HAIR_DRYER">吹风机</option>
       <option value="CUSTOM">自定义</option>
     </select>
+    <div id="customDeviceWrap" class="hidden">
+      <label for="customDeviceName">自定义设备名称</label>
+      <input id="customDeviceName" type="text" maxlength="40" placeholder="例如：老式电暖器 / 小冰柜" />
+    </div>
 
     <label for="hoursPerDay">每天使用小时</label>
     <input id="hoursPerDay" type="number" value="8" min="0.5" max="24" step="0.5" />
@@ -54,26 +75,100 @@
     const byId = (id) => document.getElementById(id);
     const submitBtn = byId("submitBtn");
     const error = byId("error");
+    const customDeviceWrap = byId("customDeviceWrap");
+    const deviceTypeSelect = byId("deviceType");
+    const openCameraBtn = byId("openCameraBtn");
+    const stopCameraBtn = byId("stopCameraBtn");
+    const captureBtn = byId("captureBtn");
+    const cameraPreview = byId("cameraPreview");
+    const cameraCanvas = byId("cameraCanvas");
+    let cameraStream = null;
+    let capturedBlob = null;
+
+    async function openCamera() {
+      error.textContent = "";
+      if (!navigator.mediaDevices?.getUserMedia) {
+        error.textContent = "当前浏览器不支持 getUserMedia，请使用文件选择上传。";
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        cameraPreview.srcObject = cameraStream;
+        cameraPreview.hidden = false;
+      } catch (e) {
+        error.textContent = "无法打开相机，请检查权限或改用文件上传。";
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      cameraPreview.srcObject = null;
+      cameraPreview.hidden = true;
+    }
+
+    function captureFromCamera() {
+      error.textContent = "";
+      if (!cameraStream || !cameraPreview.videoWidth || !cameraPreview.videoHeight) {
+        error.textContent = "相机未就绪，请先打开相机。";
+        return;
+      }
+      cameraCanvas.width = cameraPreview.videoWidth;
+      cameraCanvas.height = cameraPreview.videoHeight;
+      const ctx = cameraCanvas.getContext("2d");
+      ctx.drawImage(cameraPreview, 0, 0);
+      cameraCanvas.toBlob((blob) => {
+        if (!blob) {
+          error.textContent = "拍照失败，请重试。";
+          return;
+        }
+        capturedBlob = blob;
+      }, "image/jpeg", 0.92);
+    }
+
+    openCameraBtn.addEventListener("click", openCamera);
+    stopCameraBtn.addEventListener("click", stopCamera);
+    captureBtn.addEventListener("click", captureFromCamera);
+    window.addEventListener("beforeunload", stopCamera);
+
+    function syncCustomDeviceInput() {
+      customDeviceWrap.classList.toggle("hidden", deviceTypeSelect.value !== "CUSTOM");
+    }
+    deviceTypeSelect.addEventListener("change", syncCustomDeviceInput);
+    syncCustomDeviceInput();
 
     submitBtn.addEventListener("click", async () => {
       error.textContent = "";
       const file = byId("image").files?.[0];
-      if (!file) {
-        error.textContent = "请先选择或拍摄一张铭牌图片。";
+      const imagePayload = capturedBlob || file;
+      if (!imagePayload) {
+        error.textContent = "请先拍照或选择一张铭牌图片。";
         return;
       }
 
       const formSnapshot = {
         device_type: byId("deviceType").value,
+        custom_device_name: byId("customDeviceName").value?.trim() || "",
         hours_per_day: Number(byId("hoursPerDay").value),
         days: Number(byId("days").value),
         landlord_rate_yuan_per_kwh: Number(byId("landlordRate").value)
       };
+      if (formSnapshot.device_type === "CUSTOM" && !formSnapshot.custom_device_name) {
+        error.textContent = "请选择自定义类型时，请填写设备名称。";
+        return;
+      }
       sessionStorage.setItem("prototype_form", JSON.stringify(formSnapshot));
 
       const fd = new FormData();
-      fd.append("image", file);
+      const uploadName = capturedBlob ? "captured.jpg" : (file?.name || "upload.jpg");
+      fd.append("image", imagePayload, uploadName);
       fd.append("device_type", formSnapshot.device_type);
+      fd.append("custom_device_name", formSnapshot.custom_device_name);
       fd.append("hours_per_day", String(formSnapshot.hours_per_day));
       fd.append("days", String(formSnapshot.days));
       fd.append("landlord_rate_yuan_per_kwh", String(formSnapshot.landlord_rate_yuan_per_kwh));
@@ -96,6 +191,7 @@
           return;
         }
         sessionStorage.setItem("estimate_payload", JSON.stringify(payload));
+        stopCamera();
         location.href = `/prototype/processing.html?request_id=${encodeURIComponent(payload.request_id)}`;
       } catch (e) {
         error.textContent = e instanceof Error ? e.message : "请求失败";
@@ -107,4 +203,3 @@
   </script>
 </body>
 </html>
-
