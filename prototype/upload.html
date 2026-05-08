@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上传测试页</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; max-width: 680px; }
+    h1 { margin-bottom: 8px; }
+    .card { border: 1px solid #d9d9d9; border-radius: 12px; padding: 16px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, select, button { width: 100%; margin-top: 6px; padding: 10px; font-size: 14px; }
+    button { cursor: pointer; background: #0b6bcb; color: #fff; border: 0; border-radius: 8px; }
+    .tip { margin-top: 10px; color: #666; font-size: 13px; }
+    .err { color: #b00020; margin-top: 12px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>上传测试页（Prototype）</h1>
+  <p>链路：拍照/选图 -> 服务端 OCR -> 一口价计算结果</p>
+  <div class="card">
+    <label>上传电器铭牌图片</label>
+    <input id="image" type="file" accept="image/*" />
+
+    <label>设备类型</label>
+    <select id="deviceType">
+      <option value="AIR_CONDITIONER_INVERTER">空调(变频)</option>
+      <option value="REFRIGERATOR">冰箱</option>
+      <option value="ELECTRIC_WATER_HEATER">电热水器</option>
+      <option value="WASHING_MACHINE">洗衣机</option>
+      <option value="COOKING_HEATING">电磁炉/电饭煲/电暖器</option>
+      <option value="HAIR_DRYER">吹风机</option>
+      <option value="CUSTOM">自定义</option>
+    </select>
+
+    <label>每日使用时长（小时）</label>
+    <input id="hoursPerDay" type="number" min="1" max="24" step="0.5" value="8" />
+
+    <label>计费天数</label>
+    <input id="days" type="number" min="1" max="31" step="1" value="30" />
+
+    <label>房东一口价（元/度）</label>
+    <input id="landlordRate" type="number" min="0.1" max="5" step="0.01" value="1.5" />
+
+    <button id="submitBtn" type="button">上传并计算</button>
+    <div class="tip">如果本机未装 PaddleOCR，可先设置环境变量 PADDLE_OCR_MOCK_TEXT 验证链路。</div>
+    <div id="error" class="err"></div>
+  </div>
+
+  <script>
+    const submitBtn = document.getElementById("submitBtn");
+    const err = document.getElementById("error");
+    submitBtn.addEventListener("click", async () => {
+      err.textContent = "";
+      const fileInput = document.getElementById("image");
+      const file = fileInput.files?.[0];
+      if (!file) {
+        err.textContent = "请先选择图片";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("image", file);
+      fd.append("deviceType", document.getElementById("deviceType").value);
+      fd.append("hoursPerDay", document.getElementById("hoursPerDay").value);
+      fd.append("days", document.getElementById("days").value);
+      fd.append("landlordRateYuanPerKWh", document.getElementById("landlordRate").value);
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "处理中...";
+      try {
+        const res = await fetch("/api/prototype/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!data.ok) {
+          err.textContent = data.message + (data.hint ? "\n" + data.hint : "");
+          return;
+        }
+        location.href = `/prototype/result.html?id=${encodeURIComponent(data.id)}`;
+      } catch (e) {
+        err.textContent = e instanceof Error ? e.message : "请求失败";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "上传并计算";
+      }
+    });
+  </script>
+</body>
+</html>
+

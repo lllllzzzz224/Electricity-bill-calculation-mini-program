@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>计算反馈页</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; max-width: 760px; }
+    .card { border: 1px solid #d9d9d9; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .big { font-size: 28px; font-weight: 700; color: #0a7f3f; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f6f8fa; padding: 12px; border-radius: 8px; }
+    a { color: #0b6bcb; }
+  </style>
+</head>
+<body>
+  <h1>计算反馈页（Prototype）</h1>
+  <p><a href="/prototype/upload.html">返回上传页</a></p>
+
+  <div class="card">
+    <h3>OCR 提取结果</h3>
+    <div id="ocrPower"></div>
+    <pre id="ocrText"></pre>
+  </div>
+
+  <div class="card">
+    <h3>一口价估算结果</h3>
+    <div class="big" id="defaultBill">-</div>
+    <p id="rangeBill"></p>
+    <pre id="assumptions"></pre>
+  </div>
+
+  <script>
+    const id = new URLSearchParams(location.search).get("id");
+    if (!id) {
+      document.body.innerHTML = "<p>缺少结果 ID，请返回上传页重试。</p>";
+    } else {
+      fetch(`/api/prototype/result/${encodeURIComponent(id)}`)
+        .then((res) => res.json())
+        .then((resp) => {
+          if (!resp.ok) {
+            document.body.innerHTML = `<p>加载失败：${resp.message}</p>`;
+            return;
+          }
+          const { data } = resp;
+          document.getElementById("ocrPower").textContent =
+            `功率: ${Number(data.powerW).toFixed(2)}W（来源: ${data.ocrSource}，命中: ${data.ocrMatch}）`;
+          document.getElementById("ocrText").textContent = data.ocrText;
+
+          const bill = data.result.bill;
+          document.getElementById("defaultBill").textContent =
+            `默认估算：¥ ${Number(bill.defaultYuan).toFixed(2)}`;
+          document.getElementById("rangeBill").textContent =
+            `区间：¥ ${Number(bill.minYuan).toFixed(2)} ~ ¥ ${Number(bill.maxYuan).toFixed(2)}`;
+          document.getElementById("assumptions").textContent = data.result.assumptions.join("\n");
+        })
+        .catch((err) => {
+          document.body.innerHTML = `<p>请求失败：${err?.message || "unknown error"}</p>`;
+        });
+    }
+  </script>
+</body>
+</html>
+
