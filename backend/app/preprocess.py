@@ -36,9 +36,14 @@ def _apply_roi(image: np.ndarray, roi: Optional[RoiBox]) -> np.ndarray:
 
 def preprocess_image(image: np.ndarray, roi: Optional[RoiBox]) -> np.ndarray:
     cropped = _apply_roi(image, roi)
+    # Cap resolution before expensive denoising to keep CPU usage stable on low-spec servers.
+    max_width = 1000
+    if cropped.shape[1] > max_width:
+        scale = max_width / float(cropped.shape[1])
+        resized_h = max(1, int(cropped.shape[0] * scale))
+        cropped = cv2.resize(cropped, (max_width, resized_h), interpolation=cv2.INTER_AREA)
     gray = cv2.cvtColor(cropped, cv2.COLOR_BGR2GRAY)
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     enhanced = clahe.apply(gray)
     denoised = cv2.fastNlMeansDenoising(enhanced, None, h=10, templateWindowSize=7, searchWindowSize=21)
     return denoised
-

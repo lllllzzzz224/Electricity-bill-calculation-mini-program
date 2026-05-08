@@ -36,7 +36,7 @@ def _get_ocr_instance() -> Any:
     with OCR_INIT_LOCK:
         if OCR_INSTANCE is None:
             from paddleocr import PaddleOCR
-            OCR_INSTANCE = PaddleOCR(use_angle_cls=True, lang="ch")
+            OCR_INSTANCE = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
     return OCR_INSTANCE
 
 

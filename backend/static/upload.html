@@ -15,6 +15,14 @@
     .error { white-space: pre-wrap; color: #b3261e; margin-top: 12px; }
     .roi { margin-top: 12px; border: 1px dashed #78a2d6; border-radius: 8px; padding: 8px; font-size: 13px; color: #456; }
     .camera-box { margin-top: 12px; border: 1px solid #dce6f8; border-radius: 10px; padding: 10px; }
+    .camera-preview-wrap { position: relative; margin-top: 8px; }
+    .roi-guide {
+      position: absolute;
+      border: 2px solid rgba(36, 150, 255, 0.95);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.18) inset;
+      border-radius: 8px;
+      pointer-events: none;
+    }
     .camera-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
     video { width: 100%; border-radius: 8px; background: #111; }
     .btn-lite { background: #e6edf7; color: #15334d; }
@@ -30,7 +38,10 @@
 
     <div class="camera-box">
       <div>相机直拍（浏览器支持时可用）</div>
-      <video id="cameraPreview" autoplay playsinline muted hidden></video>
+      <div class="camera-preview-wrap">
+        <video id="cameraPreview" autoplay playsinline muted hidden></video>
+        <div id="roiGuide" class="roi-guide hidden"></div>
+      </div>
       <canvas id="cameraCanvas" hidden></canvas>
       <div class="camera-actions">
         <button id="openCameraBtn" class="btn-lite" type="button">打开相机</button>
@@ -82,6 +93,8 @@
     const captureBtn = byId("captureBtn");
     const cameraPreview = byId("cameraPreview");
     const cameraCanvas = byId("cameraCanvas");
+    const roiGuide = byId("roiGuide");
+    const ROI = { x: 0.15, y: 0.2, w: 0.7, h: 0.6 };
     let cameraStream = null;
     let capturedBlob = null;
 
@@ -98,6 +111,11 @@
         });
         cameraPreview.srcObject = cameraStream;
         cameraPreview.hidden = false;
+        roiGuide.classList.remove("hidden");
+        roiGuide.style.left = `${ROI.x * 100}%`;
+        roiGuide.style.top = `${ROI.y * 100}%`;
+        roiGuide.style.width = `${ROI.w * 100}%`;
+        roiGuide.style.height = `${ROI.h * 100}%`;
       } catch (e) {
         error.textContent = "无法打开相机，请检查权限或改用文件上传。";
       }
@@ -110,6 +128,7 @@
       }
       cameraPreview.srcObject = null;
       cameraPreview.hidden = true;
+      roiGuide.classList.add("hidden");
     }
 
     function captureFromCamera() {
@@ -172,10 +191,10 @@
       fd.append("hours_per_day", String(formSnapshot.hours_per_day));
       fd.append("days", String(formSnapshot.days));
       fd.append("landlord_rate_yuan_per_kwh", String(formSnapshot.landlord_rate_yuan_per_kwh));
-      fd.append("roi_x", "0.15");
-      fd.append("roi_y", "0.2");
-      fd.append("roi_w", "0.7");
-      fd.append("roi_h", "0.6");
+      fd.append("roi_x", String(ROI.x));
+      fd.append("roi_y", String(ROI.y));
+      fd.append("roi_w", String(ROI.w));
+      fd.append("roi_h", String(ROI.h));
 
       submitBtn.disabled = true;
       submitBtn.textContent = "识别中...";
