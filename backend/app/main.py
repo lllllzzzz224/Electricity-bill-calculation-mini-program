@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import os
 import uuid
-import asyncio
 from datetime import datetime
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -12,11 +12,13 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .ac_algorithm import route_ac_algorithm
 from .billing import estimate_simple_bill, validate_manual_power_range
-from .ocr import CONF_THRESHOLD, parse_power, run_ocr
-from .preprocess import RoiBox, decode_image_bytes, preprocess_image
+from .field_candidates import build_field_candidates, pick_best_candidates
+from .ocr import CONF_THRESHOLD, run_ocr
+from .preprocess import RoiBox, choose_ocr_branch, decode_image_bytes, preprocess_image
 
-app = FastAPI(title="Electricity Bill Prototype API", version="0.1.0")
+app = FastAPI(title="Electricity Bill Prototype API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -44,6 +46,9 @@ class EstimateResponse(BaseModel):
     confidence: Optional[float] = None
     match_text: Optional[str] = None
     bill: Optional[BillModel] = None
+    algorithm_path: Optional[str] = None
+    field_candidates: Optional[List[Dict[str, object]]] = None
+    observability: Optional[Dict[str, object]] = None
     fallback_required: bool = False
     message: Optional[str] = None
 
@@ -80,7 +85,11 @@ def _build_result(
     days: int,
     landlord_rate_yuan_per_kwh: float,
     device_type: str,
-    custom_device_name: Optional[str] = None,
+    custom_device_name: Optional[str],
+    exact_energy_kwh: Optional[float],
+    algorithm_path: str,
+    field_candidates: List[Dict[str, object]],
+    observability: Dict[str, object],
 ) -> EstimateResponse:
     bill_result = estimate_simple_bill(
         power_w=power_w,
@@ -89,6 +98,7 @@ def _build_result(
         landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
         device_type=device_type,
         custom_device_name=custom_device_name,
+        exact_energy_kwh=exact_energy_kwh,
     )
     return EstimateResponse(
         success=True,
@@ -98,6 +108,9 @@ def _build_result(
         confidence=round(confidence, 4),
         match_text=match_text,
         bill=BillModel(**bill_result["bill"]),
+        algorithm_path=algorithm_path,
+        field_candidates=field_candidates,
+        observability=observability,
         fallback_required=False,
         message="ok",
     )
@@ -143,6 +156,10 @@ def billing_simple(payload: BillingSimpleRequest) -> EstimateResponse:
         landlord_rate_yuan_per_kwh=payload.landlord_rate_yuan_per_kwh,
         device_type=payload.device_type,
         custom_device_name=payload.custom_device_name,
+        exact_energy_kwh=None,
+        algorithm_path="manual",
+        field_candidates=[],
+        observability={"branch": "manual"},
     )
     _store_result(request_id, result.model_dump())
     return result
@@ -174,67 +191,131 @@ async def estimate(
 
     async with OCR_SEMAPHORE:
         img = decode_image_bytes(raw)
-        proc = preprocess_image(img, roi)
+        selected_raw, used_branch, rectify_meta = choose_ocr_branch(img)
+        selected = preprocess_image(selected_raw, roi, upsample_small=(used_branch == "rectified"))
         try:
-            lines = run_ocr(proc)
+            lines = run_ocr(selected)
         except Exception as exc:
             response = EstimateResponse(
                 success=False,
                 request_id=request_id,
                 fallback_required=True,
                 message=f"ocr runtime error: {exc}",
+                observability={"used_branch": used_branch, "rectify_meta": rectify_meta},
             )
             _store_result(request_id, response.model_dump())
             return response
-        combined_text = "\n".join([line.text for line in lines])
-        hit = parse_power(lines)
 
-    if hit is None:
+        candidate_context: Dict[str, object] = {}
+        candidates = build_field_candidates(lines, context=candidate_context)
+        best = pick_best_candidates(candidates, min_score=0.55)
+        decision = route_ac_algorithm(best, hours_per_day=hours_per_day, days=days)
+
+    field_candidate_payload = [
+        {
+            "field": c.field,
+            "value": c.value,
+            "score": c.score,
+            "label_similarity": c.label_similarity,
+            "range_score": c.range_score,
+            "unit_score": c.unit_score,
+            "layout_score": c.layout_score,
+            "ocr_conf_score": c.ocr_conf_score,
+            "source_text": c.source_text,
+            "template_score": c.template_score,
+            "method": c.method,
+        }
+        for c in candidates
+    ]
+    season_missing_reasons: List[str] = []
+    if "cooling_season_kwh" not in best:
+        season_missing_reasons.append("cooling_season_kwh_missing")
+    if "heating_season_kwh" not in best:
+        season_missing_reasons.append("heating_season_kwh_missing")
+    if decision.algorithm_path != "algorithm1":
+        season_missing_reasons.append("algorithm1_season_hit_missing")
+    observability = {
+        "used_branch": used_branch,
+        "rectify_meta": rectify_meta,
+        "line_count": len(lines),
+        "candidate_count": len(candidates),
+        "template_type": candidate_context.get("template_type", "unknown"),
+        "template_score": candidate_context.get("template_score", 0.0),
+        "template_candidate_count": candidate_context.get("template_candidate_count", 0),
+        "label_candidate_count": candidate_context.get("label_candidate_count", 0),
+        "season_missing_reasons": season_missing_reasons,
+    }
+
+    if decision.status == "rejected" or decision.power_w is None or decision.source is None or decision.match_text is None:
         response = EstimateResponse(
             success=False,
             request_id=request_id,
             fallback_required=True,
-            message="power not found in OCR text",
+            message=decision.message,
+            algorithm_path=decision.algorithm_path,
+            field_candidates=field_candidate_payload,
+            observability=observability,
         )
-        _store_result(request_id, {
-            **response.model_dump(),
-            "ocr_text": combined_text,
-        })
+        _store_result(
+            request_id,
+            {
+                **response.model_dump(),
+                "ocr_text": "\n".join(x.text for x in lines),
+            },
+        )
         return response
 
-    if hit.confidence < CONF_THRESHOLD:
-        response = EstimateResponse(
-            success=False,
+    if decision.status == "needs_confirmation":
+        response = _build_result(
             request_id=request_id,
-            power_w=round(hit.power_w, 2),
-            source=hit.source,
-            confidence=round(hit.confidence, 4),
-            match_text=hit.match_text,
-            fallback_required=True,
-            message=f"confidence too low: {hit.confidence:.3f} < {CONF_THRESHOLD:.2f}",
+            power_w=decision.power_w,
+            source=decision.source,
+            confidence=decision.confidence,
+            match_text=decision.match_text,
+            hours_per_day=hours_per_day,
+            days=days,
+            landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
+            device_type=device_type,
+            custom_device_name=custom_device_name,
+            exact_energy_kwh=decision.exact_energy_kwh,
+            algorithm_path=decision.algorithm_path,
+            field_candidates=field_candidate_payload,
+            observability=observability,
         )
-        _store_result(request_id, {
-            **response.model_dump(),
-            "ocr_text": combined_text,
-        })
+        response.fallback_required = True
+        response.message = decision.message
+        _store_result(
+            request_id,
+            {
+                **response.model_dump(),
+                "ocr_text": "\n".join(x.text for x in lines),
+            },
+        )
         return response
 
     response = _build_result(
         request_id=request_id,
-        power_w=hit.power_w,
-        source=hit.source,
-        confidence=hit.confidence,
-        match_text=hit.match_text,
+        power_w=decision.power_w,
+        source=decision.source,
+        confidence=decision.confidence,
+        match_text=decision.match_text,
         hours_per_day=hours_per_day,
         days=days,
         landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
         device_type=device_type,
         custom_device_name=custom_device_name,
+        exact_energy_kwh=decision.exact_energy_kwh,
+        algorithm_path=decision.algorithm_path,
+        field_candidates=field_candidate_payload,
+        observability=observability,
     )
-    _store_result(request_id, {
-        **response.model_dump(),
-        "ocr_text": combined_text,
-    })
+    _store_result(
+        request_id,
+        {
+            **response.model_dump(),
+            "ocr_text": "\n".join(x.text for x in lines),
+        },
+    )
     return response
 
 

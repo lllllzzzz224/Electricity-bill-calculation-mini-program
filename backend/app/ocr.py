@@ -1,32 +1,86 @@
 from __future__ import annotations
 
 import os
-import re
-import tempfile
+import shutil
+import subprocess
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 from threading import Lock
-from typing import Any, List, Optional
-
-import cv2
+from typing import Any, List, Optional, Tuple
 
 
 OCR_INIT_LOCK = Lock()
 OCR_INSTANCE: Optional[Any] = None
 CONF_THRESHOLD = float(os.getenv("OCR_CONF_THRESHOLD", "0.70"))
+MODEL_DIR_CACHE: Optional[Tuple[str, str, str]] = None
 
 
 @dataclass
 class TextLine:
     text: str
     confidence: float
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    cx: float
+    cy: float
+    h: float
 
 
-@dataclass
-class PowerMatch:
-    power_w: float
-    source: str
-    confidence: float
-    match_text: str
+def _is_ascii_text(text: str) -> bool:
+    return all(ord(ch) < 128 for ch in text)
+
+
+def _resolve_windows_model_dirs() -> Optional[Tuple[str, str, str]]:
+    global MODEL_DIR_CACHE
+    if MODEL_DIR_CACHE is not None:
+        return MODEL_DIR_CACHE
+    if not sys.platform.startswith("win"):
+        return None
+    if _is_ascii_text(str(Path.home())):
+        return None
+
+    drive = os.getenv("OCR_MODEL_MIRROR_DRIVE", "O:")
+    if not drive.endswith(":"):
+        drive = f"{drive}:"
+    backend_root = Path(__file__).resolve().parents[1]
+    mirror_target = backend_root / "_cache" / "paddle_model_mirror"
+    mirror_target.mkdir(parents=True, exist_ok=True)
+
+    subst_exe = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "subst.exe"
+    if subst_exe.exists():
+        subprocess.run(
+            [str(subst_exe), drive, str(mirror_target)],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+    mapped_root = Path(f"{drive}\\")
+    source_root = Path.home() / ".paddleocr" / "whl"
+    dest_root = mapped_root / "models"
+    paths = {
+        "det": Path("det/ch/ch_PP-OCRv4_det_infer"),
+        "rec": Path("rec/ch/ch_PP-OCRv4_rec_infer"),
+        "cls": Path("cls/ch_ppocr_mobile_v2.0_cls_infer"),
+    }
+    for rel in paths.values():
+        src = source_root / rel
+        dst = dest_root / rel
+        if not src.exists():
+            return None
+        if not (dst / "inference.pdmodel").exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.copytree(src, dst)
+    MODEL_DIR_CACHE = (
+        str(dest_root / paths["det"]),
+        str(dest_root / paths["rec"]),
+        str(dest_root / paths["cls"]),
+    )
+    return MODEL_DIR_CACHE
 
 
 def _get_ocr_instance() -> Any:
@@ -36,87 +90,119 @@ def _get_ocr_instance() -> Any:
     with OCR_INIT_LOCK:
         if OCR_INSTANCE is None:
             from paddleocr import PaddleOCR
-            OCR_INSTANCE = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
+
+            model_dirs = _resolve_windows_model_dirs()
+            if model_dirs:
+                OCR_INSTANCE = PaddleOCR(
+                    use_angle_cls=True,
+                    lang="ch",
+                    show_log=False,
+                    det_model_dir=model_dirs[0],
+                    rec_model_dir=model_dirs[1],
+                    cls_model_dir=model_dirs[2],
+                )
+            else:
+                OCR_INSTANCE = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
     return OCR_INSTANCE
 
 
-def _extract_lines(raw_ocr: object) -> List[TextLine]:
-    lines: List[TextLine] = []
-    if not isinstance(raw_ocr, list):
-        return lines
-    for block in raw_ocr:
-        if not isinstance(block, list):
+def _line_from_item(item: object) -> Optional[TextLine]:
+    try:
+        text = str(item[1][0]).strip()
+        conf = float(item[1][1])
+        box = item[0]
+        xs = [float(p[0]) for p in box]
+        ys = [float(p[1]) for p in box]
+    except Exception:
+        return None
+    if not text:
+        return None
+    x0, x1 = min(xs), max(xs)
+    y0, y1 = min(ys), max(ys)
+    return TextLine(
+        text=text,
+        confidence=conf,
+        x0=x0,
+        y0=y0,
+        x1=x1,
+        y1=y1,
+        cx=(x0 + x1) / 2.0,
+        cy=(y0 + y1) / 2.0,
+        h=max(1.0, y1 - y0),
+    )
+
+
+def _cluster_lines(tokens: List[TextLine]) -> List[TextLine]:
+    if not tokens:
+        return []
+    tokens = sorted(tokens, key=lambda t: t.cy)
+    hs = sorted([t.h for t in tokens])
+    median_h = hs[len(hs) // 2] if hs else 16.0
+    y_tol = max(8.0, min(26.0, median_h * 0.6))
+
+    groups: List[List[TextLine]] = []
+    for tk in tokens:
+        if not groups:
+            groups.append([tk])
             continue
-        for item in block:
-            try:
-                text = str(item[1][0]).strip()
-                conf = float(item[1][1])
-            except Exception:
-                continue
-            if text:
-                lines.append(TextLine(text=text, confidence=conf))
-    return lines
+        g = groups[-1]
+        gy = sum(x.cy for x in g) / len(g)
+        if abs(tk.cy - gy) <= y_tol:
+            g.append(tk)
+        else:
+            groups.append([tk])
 
-
-def _parse_kw_w(lines: List[TextLine]) -> Optional[PowerMatch]:
-    kw_pattern = re.compile(r"(\d+(?:\.\d+)?)\s*(kW|KW|kw)")
-    w_pattern = re.compile(r"(\d+(?:\.\d+)?)\s*(W|w)")
-    for line in lines:
-        kw = kw_pattern.search(line.text)
-        if kw:
-            return PowerMatch(
-                power_w=float(kw.group(1)) * 1000.0,
-                source="kw",
-                confidence=line.confidence,
-                match_text=kw.group(0),
+    merged: List[TextLine] = []
+    for g in groups:
+        g = sorted(g, key=lambda t: t.cx)
+        text = " ".join(x.text for x in g).strip()
+        if not text:
+            continue
+        x0 = min(x.x0 for x in g)
+        y0 = min(x.y0 for x in g)
+        x1 = max(x.x1 for x in g)
+        y1 = max(x.y1 for x in g)
+        merged.append(
+            TextLine(
+                text=text,
+                confidence=min(x.confidence for x in g),
+                x0=x0,
+                y0=y0,
+                x1=x1,
+                y1=y1,
+                cx=(x0 + x1) / 2.0,
+                cy=(y0 + y1) / 2.0,
+                h=max(1.0, y1 - y0),
             )
-    for line in lines:
-        w = w_pattern.search(line.text)
-        if w:
-            return PowerMatch(
-                power_w=float(w.group(1)),
-                source="w",
-                confidence=line.confidence,
-                match_text=w.group(0),
-            )
-    return None
-
-
-def _parse_vxa(lines: List[TextLine]) -> Optional[PowerMatch]:
-    v_pattern = re.compile(r"(\d+(?:\.\d+)?)\s*(V|v)")
-    a_pattern = re.compile(r"(\d+(?:\.\d+)?)\s*(A|a)")
-    for line in lines:
-        v = v_pattern.search(line.text)
-        a = a_pattern.search(line.text)
-        if v and a:
-            power = float(v.group(1)) * float(a.group(1))
-            return PowerMatch(
-                power_w=power,
-                source="vxa",
-                confidence=line.confidence,
-                match_text=f"{v.group(0)} * {a.group(0)}",
-            )
-    return None
-
-
-def parse_power(lines: List[TextLine]) -> Optional[PowerMatch]:
-    return _parse_kw_w(lines) or _parse_vxa(lines)
+        )
+    return merged
 
 
 def run_ocr(image) -> List[TextLine]:
     mock_text = os.getenv("OCR_MOCK_TEXT", "").strip()
     if mock_text:
-        return [TextLine(text=mock_text, confidence=0.99)]
-
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
-        cv2.imwrite(tmp.name, image)
-        tmp_path = tmp.name
-    try:
-        ocr = _get_ocr_instance()
-        raw = ocr.ocr(tmp_path, cls=True)
-        return _extract_lines(raw)
-    finally:
-        try:
-            os.remove(tmp_path)
-        except OSError:
-            pass
+        return [
+            TextLine(
+                text=mock_text,
+                confidence=0.99,
+                x0=0.0,
+                y0=0.0,
+                x1=100.0,
+                y1=20.0,
+                cx=50.0,
+                cy=10.0,
+                h=20.0,
+            )
+        ]
+    ocr = _get_ocr_instance()
+    raw = ocr.ocr(image, cls=True)
+    tokens: List[TextLine] = []
+    if isinstance(raw, list):
+        for block in raw:
+            if not isinstance(block, list):
+                continue
+            for item in block:
+                line = _line_from_item(item)
+                if line is not None:
+                    tokens.append(line)
+    return _cluster_lines(tokens)
