@@ -172,6 +172,10 @@ def _extract_numbers(text: str) -> List[NumberToken]:
             "O": "0",
             "l": "1",
             "I": "1",
+            "j": "3",
+            "J": "3",
+            "t": "7",
+            "T": "7",
             "z": "2",
             "Z": "2",
             "s": "5",
@@ -185,30 +189,44 @@ def _extract_numbers(text: str) -> List[NumberToken]:
         normalized = raw.translate(confusable)
         if not re.search(r"\d", normalized):
             continue
-        normalized = normalized.replace(":", ".")
-        normalized = normalized.strip(".")
-        if normalized.count(".") > 1:
-            continue
-        try:
-            value = float(normalized)
-        except ValueError:
-            continue
-        if value <= 0 or value > 20000:
-            continue
-        tokens.append(NumberToken(value=value, raw=raw, normalized=normalized))
+        primary = normalized.replace(":", ".").strip(".")
+        parse_tokens = [primary]
+        if re.search(r"[A-Za-z]", primary):
+            # OCR often mixes letters inside numeric blobs (e.g. J70N0 -> 3700).
+            compact_digits = re.sub(r"[^0-9.]", "", primary).strip(".")
+            if compact_digits and compact_digits != primary:
+                parse_tokens.append(compact_digits)
 
-        digits = re.sub(r"\D", "", normalized)
-        if "." not in normalized and len(digits) == 3:
-            scaled = int(digits) / 100.0
-            if 1.0 <= scaled <= 8.0:
-                tokens.append(
-                    NumberToken(
-                        value=scaled,
-                        raw=raw,
-                        normalized=f"{scaled:.2f}",
-                        scaled_from_int=True,
+        seen_local: Dict[int, bool] = {}
+        for parsed in parse_tokens:
+            if not parsed or parsed.count(".") > 1:
+                continue
+            if re.fullmatch(r"\d{6,}", parsed):
+                continue
+            try:
+                value = float(parsed)
+            except ValueError:
+                continue
+            if value <= 0 or value > 20000:
+                continue
+            key_local = round(value * 100)
+            if key_local in seen_local:
+                continue
+            seen_local[key_local] = True
+            tokens.append(NumberToken(value=value, raw=raw, normalized=parsed))
+
+            digits = re.sub(r"\D", "", parsed)
+            if "." not in parsed and len(digits) == 3:
+                scaled = int(digits) / 100.0
+                if 1.0 <= scaled <= 8.0:
+                    tokens.append(
+                        NumberToken(
+                            value=scaled,
+                            raw=raw,
+                            normalized=f"{scaled:.2f}",
+                            scaled_from_int=True,
+                        )
                     )
-                )
 
     dedup: Dict[Tuple[int, int], NumberToken] = {}
     for t in tokens:
@@ -387,6 +405,8 @@ def _template_context(lines: List[TextLine]) -> Dict[str, object]:
     medium_ints = [x for x in numbers if 300.0 <= x.value <= 5000.0]
     large_ints = [x for x in numbers if 1500.0 <= x.value <= 15000.0]
     season_ints = [x for x in numbers if 50.0 <= x.value <= 5000.0]
+    season_like = [x for x in numbers if 180.0 <= x.value <= 900.0]
+    capacity_like = [x for x in numbers if 1500.0 <= x.value <= 5000.0]
 
     fixed_score = 0.0
     inverter_score = 0.0
@@ -405,6 +425,8 @@ def _template_context(lines: List[TextLine]) -> Dict[str, object]:
         inverter_score += 0.20
     if decimals:
         inverter_score += 0.10
+    if decimals and season_like and capacity_like:
+        inverter_score += 0.32
 
     if "kwh24h" in compact or "24h" in compact:
         non_ac_score += 0.35
@@ -531,10 +553,18 @@ def _fixed_template_candidates(lines: List[TextLine], template_score: float) -> 
     power: Optional[NumberPoint] = None
     cooling: Optional[NumberPoint] = None
 
-    next_power = next((x for x in power_values if x.order > eer.order), None)
-    next_cooling = next((x for x in cooling_values if x.order > (next_power.order if next_power else eer.order)), None)
-    power = next_power
-    cooling = next_cooling
+    ordered_after = [x for x in power_values if x.order > eer.order and x.value >= 500.0]
+    if len(ordered_after) >= 2:
+        n1, n2 = ordered_after[0], ordered_after[1]
+        if n1.value <= n2.value:
+            power, cooling = n1, n2
+        else:
+            power, cooling = n2, n1
+    else:
+        next_power = next((x for x in power_values if x.order > eer.order), None)
+        next_cooling = next((x for x in cooling_values if x.order > (next_power.order if next_power else eer.order)), None)
+        power = next_power
+        cooling = next_cooling
 
     if cooling is None:
         cooling = next((x for x in cooling_values if x.order > eer.order), cooling_values[0])
@@ -643,8 +673,12 @@ def _fixed_template_candidates(lines: List[TextLine], template_score: float) -> 
 def _inverter_template_candidates(lines: List[TextLine], template_score: float) -> List[FieldCandidate]:
     cands: List[FieldCandidate] = []
     stack = _extract_numeric_stack(lines)
-    if len(stack) < 4:
+    if len(stack) < 3:
         return cands
+
+    def _looks_like_standard_line(text: str) -> bool:
+        t = _normalize_text(text)
+        return ("gb" in t) or ("\u6807\u51c6" in t)
 
     def _apf_priority(point: NumberPoint) -> float:
         src_norm = _normalize_text(point.source_text)
@@ -662,7 +696,7 @@ def _inverter_template_candidates(lines: List[TextLine], template_score: float) 
     apf_pool = [x for x in stack if 2.0 <= x.value <= 8.0]
     apf_pool = sorted(apf_pool, key=lambda x: (-_apf_priority(x), x.order))
     apf = apf_pool[0] if apf_pool else None
-    capacities = [x for x in stack if 1500.0 <= x.value <= 15000.0]
+    capacities = [x for x in stack if 1500.0 <= x.value <= 15000.0 and not _looks_like_standard_line(x.source_text)]
 
     if apf is not None:
         apf_cand = _make_template_candidate(
@@ -696,8 +730,41 @@ def _inverter_template_candidates(lines: List[TextLine], template_score: float) 
     used_orders = {x.order for x in [apf, cooling_cap, heating_cap] if x is not None}
     min_order = max([x.order for x in [cooling_cap, heating_cap, apf] if x is not None], default=-1)
     season_values = [
-        x for x in stack if 50.0 <= x.value <= 5000.0 and x.order not in used_orders and x.order > min_order
+        x
+        for x in stack
+        if 50.0 <= x.value <= 5000.0
+        and x.order not in used_orders
+        and x.order > min_order
+        and not _looks_like_standard_line(x.source_text)
     ]
+
+    # Recover dropped leading digit for tiny seasonal numbers like "07" -> 407.
+    recovered_season: List[NumberPoint] = []
+    if apf is not None and cooling_cap is not None and 2.5 <= apf.value <= 6.0 and cooling_cap.value >= 1800:
+        for x in stack:
+            if x.order <= min_order or x.order in used_orders:
+                continue
+            if _looks_like_standard_line(x.source_text):
+                continue
+            if x.value > 0 and x.value < 50:
+                digit_str = re.sub(r"\D", "", x.token_raw)
+                if digit_str and len(digit_str) <= 2:
+                    fixed = x.value + 400.0
+                    if 120.0 <= fixed <= 900.0:
+                        recovered_season.append(
+                            NumberPoint(
+                                value=fixed,
+                                line_index=x.line_index,
+                                cx=x.cx,
+                                cy=x.cy,
+                                confidence=max(0.45, x.confidence * 0.9),
+                                source_text=f"{x.source_text} | recovered+400",
+                                token_raw=f"{x.token_raw}+400",
+                                token_scaled=False,
+                                order=x.order,
+                            )
+                        )
+    season_values.extend(recovered_season)
 
     if not season_values:
         season_values = [x for x in stack if 80.0 <= x.value <= 5000.0][-2:]

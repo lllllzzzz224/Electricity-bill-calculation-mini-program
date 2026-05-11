@@ -12,11 +12,11 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .ac_algorithm import route_ac_algorithm
 from .billing import estimate_simple_bill, validate_manual_power_range
-from .field_candidates import build_field_candidates, pick_best_candidates
+from .device_modules import detect_device_type, get_device_module, resolve_device_routing
+from .device_modules.base import NeedsUserInput, UsageContext
 from .ocr import CONF_THRESHOLD, run_ocr
-from .preprocess import RoiBox, choose_ocr_branch, decode_image_bytes, preprocess_image
+from .preprocess import RoiBox, choose_ocr_branch, decode_image_bytes, preprocess_image, preprocess_small_label_image
 
 app = FastAPI(title="Electricity Bill Prototype API", version="0.2.0")
 app.add_middleware(
@@ -38,17 +38,33 @@ class BillModel(BaseModel):
     max_yuan: float
 
 
+class EnergyModel(BaseModel):
+    min_kwh: float
+    default_kwh: float
+    max_kwh: float
+
+
+class NeedsUserInputModel(BaseModel):
+    field: str
+    message: str
+
+
 class EstimateResponse(BaseModel):
     success: bool
     request_id: str
+    device_type: Optional[str] = None
+    detected_device_type: Optional[str] = None
     power_w: Optional[float] = None
     source: Optional[str] = None
     confidence: Optional[float] = None
     match_text: Optional[str] = None
+    energy: Optional[EnergyModel] = None
     bill: Optional[BillModel] = None
     algorithm_path: Optional[str] = None
     field_candidates: Optional[List[Dict[str, object]]] = None
     observability: Optional[Dict[str, object]] = None
+    needs_user_input: Optional[NeedsUserInputModel] = None
+    device_mismatch_warning: Optional[str] = None
     fallback_required: bool = False
     message: Optional[str] = None
 
@@ -77,22 +93,26 @@ def _store_result(request_id: str, payload: Dict[str, object]) -> None:
 
 def _build_result(
     request_id: str,
-    power_w: float,
-    source: str,
-    confidence: float,
-    match_text: str,
+    device_type: str,
+    detected_device_type: Optional[str],
+    power_w: Optional[float],
+    source: Optional[str],
+    confidence: Optional[float],
+    match_text: Optional[str],
     hours_per_day: float,
     days: int,
     landlord_rate_yuan_per_kwh: float,
-    device_type: str,
     custom_device_name: Optional[str],
     exact_energy_kwh: Optional[float],
     algorithm_path: str,
     field_candidates: List[Dict[str, object]],
     observability: Dict[str, object],
+    needs_user_input: Optional[NeedsUserInput] = None,
+    device_mismatch_warning: Optional[str] = None,
 ) -> EstimateResponse:
+    billing_power = power_w if power_w is not None else 100.0
     bill_result = estimate_simple_bill(
-        power_w=power_w,
+        power_w=billing_power,
         hours_per_day=hours_per_day,
         days=days,
         landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
@@ -103,14 +123,19 @@ def _build_result(
     return EstimateResponse(
         success=True,
         request_id=request_id,
-        power_w=round(power_w, 2),
+        device_type=device_type,
+        detected_device_type=detected_device_type,
+        power_w=round(power_w, 2) if power_w is not None else None,
         source=source,
-        confidence=round(confidence, 4),
+        confidence=round(confidence, 4) if confidence is not None else None,
         match_text=match_text,
+        energy=EnergyModel(**bill_result["energy"]),
         bill=BillModel(**bill_result["bill"]),
         algorithm_path=algorithm_path,
         field_candidates=field_candidates,
         observability=observability,
+        needs_user_input=NeedsUserInputModel(**needs_user_input.__dict__) if needs_user_input is not None else None,
+        device_mismatch_warning=device_mismatch_warning,
         fallback_required=False,
         message="ok",
     )
@@ -147,6 +172,8 @@ def billing_simple(payload: BillingSimpleRequest) -> EstimateResponse:
     request_id = f"manual-{uuid.uuid4().hex[:10]}"
     result = _build_result(
         request_id=request_id,
+        device_type=payload.device_type,
+        detected_device_type=payload.device_type,
         power_w=payload.power_w,
         source="manual",
         confidence=1.0,
@@ -154,7 +181,6 @@ def billing_simple(payload: BillingSimpleRequest) -> EstimateResponse:
         hours_per_day=payload.hours_per_day,
         days=payload.days,
         landlord_rate_yuan_per_kwh=payload.landlord_rate_yuan_per_kwh,
-        device_type=payload.device_type,
         custom_device_name=payload.custom_device_name,
         exact_energy_kwh=None,
         algorithm_path="manual",
@@ -171,6 +197,8 @@ async def estimate(
     hours_per_day: float = Form(8.0),
     days: int = Form(30),
     landlord_rate_yuan_per_kwh: float = Form(1.5),
+    cycles: Optional[int] = Form(None),
+    usage_mode: Optional[str] = Form(None),
     device_type: str = Form("CUSTOM"),
     custom_device_name: Optional[str] = Form(None),
     roi_x: Optional[float] = Form(None),
@@ -192,7 +220,12 @@ async def estimate(
     async with OCR_SEMAPHORE:
         img = decode_image_bytes(raw)
         selected_raw, used_branch, rectify_meta = choose_ocr_branch(img)
-        selected = preprocess_image(selected_raw, roi, upsample_small=(used_branch == "rectified"))
+        small_label_mode = bool(rectify_meta.get("small_label_mode", False))
+        if small_label_mode:
+            # In small-label rectified mode, frontend ROI can cut off bottom rows (season numbers).
+            selected = preprocess_small_label_image(selected_raw, None)
+        else:
+            selected = preprocess_image(selected_raw, roi, upsample_small=(used_branch == "rectified"))
         try:
             lines = run_ocr(selected)
         except Exception as exc:
@@ -206,10 +239,25 @@ async def estimate(
             _store_result(request_id, response.model_dump())
             return response
 
+        detected_device_type, detected_score, detection_scores = detect_device_type(lines)
+        effective_device_type, mismatch_warning = resolve_device_routing(
+            selected_device_type=device_type,
+            detected_device_type=detected_device_type,
+            detected_score=detected_score,
+        )
+        module = get_device_module(effective_device_type)
         candidate_context: Dict[str, object] = {}
-        candidates = build_field_candidates(lines, context=candidate_context)
-        best = pick_best_candidates(candidates, min_score=0.55)
-        decision = route_ac_algorithm(best, hours_per_day=hours_per_day, days=days)
+        candidates = module.build_candidates(lines, context=candidate_context)
+        best = module.pick_best(candidates, min_score=0.55)
+        usage = UsageContext(
+            hours_per_day=hours_per_day,
+            days=days,
+            cycles=cycles,
+            usage_mode=usage_mode,
+            selected_device_type=device_type,
+            effective_device_type=effective_device_type,
+        )
+        decision = module.route_algorithm(best, usage)
 
     field_candidate_payload = [
         {
@@ -228,15 +276,22 @@ async def estimate(
         for c in candidates
     ]
     season_missing_reasons: List[str] = []
-    if "cooling_season_kwh" not in best:
-        season_missing_reasons.append("cooling_season_kwh_missing")
-    if "heating_season_kwh" not in best:
-        season_missing_reasons.append("heating_season_kwh_missing")
-    if decision.algorithm_path != "algorithm1":
-        season_missing_reasons.append("algorithm1_season_hit_missing")
+    if effective_device_type == "AIR_CONDITIONER_INVERTER":
+        if "cooling_season_kwh" not in best:
+            season_missing_reasons.append("cooling_season_kwh_missing")
+        if "heating_season_kwh" not in best:
+            season_missing_reasons.append("heating_season_kwh_missing")
+        if decision.algorithm_path != "algorithm1":
+            season_missing_reasons.append("algorithm1_season_hit_missing")
     observability = {
+        "selected_device_type": device_type,
+        "effective_device_type": effective_device_type,
+        "detected_device_type": detected_device_type,
+        "detected_device_score": detected_score,
+        "device_detection_scores": detection_scores,
         "used_branch": used_branch,
         "rectify_meta": rectify_meta,
+        "small_label_mode": small_label_mode,
         "line_count": len(lines),
         "candidate_count": len(candidates),
         "template_type": candidate_context.get("template_type", "unknown"),
@@ -246,15 +301,41 @@ async def estimate(
         "season_missing_reasons": season_missing_reasons,
     }
 
-    if decision.status == "rejected" or decision.power_w is None or decision.source is None or decision.match_text is None:
+    if decision.status == "rejected":
         response = EstimateResponse(
             success=False,
             request_id=request_id,
+            device_type=effective_device_type,
+            detected_device_type=detected_device_type,
             fallback_required=True,
             message=decision.message,
             algorithm_path=decision.algorithm_path,
             field_candidates=field_candidate_payload,
             observability=observability,
+            device_mismatch_warning=mismatch_warning,
+        )
+        _store_result(
+            request_id,
+            {
+                **response.model_dump(),
+                "ocr_text": "\n".join(x.text for x in lines),
+            },
+        )
+        return response
+
+    if decision.status == "needs_confirmation" and decision.needs_user_input is not None and decision.exact_energy_kwh is None:
+        response = EstimateResponse(
+            success=False,
+            request_id=request_id,
+            device_type=effective_device_type,
+            detected_device_type=detected_device_type,
+            fallback_required=True,
+            message=decision.message,
+            algorithm_path=decision.algorithm_path,
+            field_candidates=field_candidate_payload,
+            observability=observability,
+            needs_user_input=NeedsUserInputModel(**decision.needs_user_input.__dict__),
+            device_mismatch_warning=mismatch_warning,
         )
         _store_result(
             request_id,
@@ -268,6 +349,8 @@ async def estimate(
     if decision.status == "needs_confirmation":
         response = _build_result(
             request_id=request_id,
+            device_type=effective_device_type,
+            detected_device_type=detected_device_type,
             power_w=decision.power_w,
             source=decision.source,
             confidence=decision.confidence,
@@ -275,12 +358,13 @@ async def estimate(
             hours_per_day=hours_per_day,
             days=days,
             landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
-            device_type=device_type,
             custom_device_name=custom_device_name,
             exact_energy_kwh=decision.exact_energy_kwh,
             algorithm_path=decision.algorithm_path,
             field_candidates=field_candidate_payload,
             observability=observability,
+            needs_user_input=decision.needs_user_input,
+            device_mismatch_warning=mismatch_warning,
         )
         response.fallback_required = True
         response.message = decision.message
@@ -295,6 +379,8 @@ async def estimate(
 
     response = _build_result(
         request_id=request_id,
+        device_type=effective_device_type,
+        detected_device_type=detected_device_type,
         power_w=decision.power_w,
         source=decision.source,
         confidence=decision.confidence,
@@ -302,12 +388,13 @@ async def estimate(
         hours_per_day=hours_per_day,
         days=days,
         landlord_rate_yuan_per_kwh=landlord_rate_yuan_per_kwh,
-        device_type=device_type,
         custom_device_name=custom_device_name,
         exact_energy_kwh=decision.exact_energy_kwh,
         algorithm_path=decision.algorithm_path,
         field_candidates=field_candidate_payload,
         observability=observability,
+        needs_user_input=decision.needs_user_input,
+        device_mismatch_warning=mismatch_warning,
     )
     _store_result(
         request_id,

@@ -71,6 +71,31 @@ def preprocess_image(image: np.ndarray, roi: Optional[RoiBox], upsample_small: b
     return denoised
 
 
+def preprocess_small_label_image(image: np.ndarray, roi: Optional[RoiBox]) -> np.ndarray:
+    cropped = _apply_roi(image, roi)
+
+    # Small-label mode keeps more pixels for tiny distant text.
+    target_width = 1400
+    if cropped.shape[1] < target_width:
+        scale = target_width / float(max(1, cropped.shape[1]))
+        resized_h = max(1, int(cropped.shape[0] * scale))
+        cropped = cv2.resize(cropped, (target_width, resized_h), interpolation=cv2.INTER_CUBIC)
+    elif cropped.shape[1] > 1400:
+        scale = 1400 / float(cropped.shape[1])
+        resized_h = max(1, int(cropped.shape[0] * scale))
+        cropped = cv2.resize(cropped, (1400, resized_h), interpolation=cv2.INTER_AREA)
+
+    gray = cv2.cvtColor(cropped, cv2.COLOR_BGR2GRAY)
+    clahe = cv2.createCLAHE(clipLimit=2.6, tileGridSize=(8, 8))
+    enhanced = clahe.apply(gray)
+    blur = cv2.GaussianBlur(enhanced, (0, 0), 1.1)
+    sharpened = cv2.addWeighted(enhanced, 1.65, blur, -0.65, 0)
+
+    # Lighter denoise than default to avoid wiping thin strokes.
+    denoised = cv2.fastNlMeansDenoising(sharpened, None, h=4, templateWindowSize=7, searchWindowSize=21)
+    return denoised
+
+
 def _detect_blue_quad(image: np.ndarray) -> Tuple[Optional[np.ndarray], Dict[str, float]]:
     if image is None or image.size == 0:
         return None, {"skew_score": 0.0, "area_ratio": 0.0}
@@ -167,12 +192,22 @@ def perspective_rectify(image: np.ndarray) -> Optional[np.ndarray]:
     return rectified
 
 
-def choose_ocr_branch(image: np.ndarray, skew_threshold: float = 0.12) -> Tuple[np.ndarray, str, Dict[str, float]]:
+def choose_ocr_branch(
+    image: np.ndarray,
+    skew_threshold: float = 0.12,
+    small_area_threshold: float = 0.05,
+) -> Tuple[np.ndarray, str, Dict[str, float]]:
     rectified, meta = perspective_rectify_with_meta(image)
     if rectified is None:
+        meta["small_label_mode"] = False
         return image, "original", meta
     skew_score = float(meta.get("skew_score", 0.0))
     area_ratio = float(meta.get("area_ratio", 0.0))
-    if skew_score >= skew_threshold and area_ratio >= 0.05:
+    if area_ratio > 0 and area_ratio < small_area_threshold:
+        meta["small_label_mode"] = True
         return rectified, "rectified", meta
+    if skew_score >= skew_threshold and area_ratio >= small_area_threshold:
+        meta["small_label_mode"] = False
+        return rectified, "rectified", meta
+    meta["small_label_mode"] = False
     return image, "original", meta
