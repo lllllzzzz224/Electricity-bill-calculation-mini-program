@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>账本仪表盘</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; max-width: 980px; margin: 20px auto; padding: 0 12px; }
+    .card { border: 1px solid #d9dde5; border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #fff; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .metric { border: 1px solid #e6ebf2; border-radius: 10px; padding: 10px; background: #fafcff; }
+    .metric .label { color: #667085; font-size: 12px; }
+    .metric .value { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .btn { border: 0; border-radius: 8px; padding: 9px 12px; cursor: pointer; font-weight: 600; }
+    .btn-main { background: #0b6bcb; color: #fff; }
+    .btn-lite { background: #e9eef5; color: #123; }
+    .btn-danger { background: #c5342c; color: #fff; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .actions .btn { flex: 1 1 180px; }
+    .muted { color: #667085; }
+    .warn { color: #b54708; }
+    .err { color: #b3261e; }
+    .device-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .device-item { border: 1px solid #dde3ec; border-radius: 10px; padding: 10px; background: #fcfdff; }
+    .kv { font-size: 13px; margin: 4px 0; }
+    .insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .insight-card { border: 1px solid #d9dde5; border-radius: 10px; padding: 12px; background: #fbfcff; }
+    .insight-card h4 { margin: 0 0 8px; font-size: 15px; }
+    .insight-card p, .insight-card li { margin: 0; font-size: 13px; color: #243447; line-height: 1.5; }
+    .insight-card ul { margin: 0; padding-left: 18px; }
+    .hidden { display: none; }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .device-list { grid-template-columns: 1fr; }
+      .insight-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <h1>账本 / 仪表盘</h1>
+
+  <div class="card">
+    <div class="actions">
+      <button id="goUploadBtn" class="btn btn-main" type="button">返回上传页</button>
+      <button id="refreshBtn" class="btn btn-lite" type="button">刷新账本</button>
+      <button id="clearBtn" class="btn btn-danger" type="button">清空账本</button>
+    </div>
+    <p class="muted" id="topHint">最多支持 5 个电器，超过时以后端返回为准。</p>
+  </div>
+
+  <div class="card">
+    <h3>账本汇总</h3>
+    <div class="grid-4">
+      <div class="metric"><div class="label">总月电费</div><div class="value" id="sumYuan">-</div></div>
+      <div class="metric"><div class="label">总月耗电</div><div class="value" id="sumKwh">-</div></div>
+      <div class="metric"><div class="label">设备数量</div><div class="value" id="deviceCount">-</div></div>
+      <div class="metric"><div class="label">风险等级</div><div class="value" id="riskLevel">-</div></div>
+    </div>
+    <p class="kv" id="highestDevice">最贵设备：-</p>
+    <p class="err" id="ledgerErr"></p>
+  </div>
+
+  <div class="card" id="emptyState">
+    <h3>账本为空</h3>
+    <p class="muted">先添加一个电器，再查看账本分析和风险提示。</p>
+    <button id="emptyGoUploadBtn" class="btn btn-main" type="button">去上传页添加电器</button>
+  </div>
+
+  <div class="card hidden" id="devicesCard">
+    <h3>电器列表（最多 5 个）</h3>
+    <div class="device-list" id="deviceList"></div>
+  </div>
+
+  <div class="card">
+    <h3>用电洞察（Agent）</h3>
+    <p class="muted" id="insightStatus">账本加载后自动生成洞察。</p>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <h4>1. 侦探结论</h4>
+        <p id="insightDetective">-</p>
+      </div>
+      <div class="insight-card">
+        <h4>2. 电费刺客</h4>
+        <p id="insightKiller">-</p>
+      </div>
+      <div class="insight-card">
+        <h4>3. 租房建议</h4>
+        <ul id="insightActions"><li>-</li></ul>
+      </div>
+      <div class="insight-card">
+        <h4>4. 风险提醒</h4>
+        <ul id="insightWarnings"><li>-</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const sumYuan = byId("sumYuan");
+    const sumKwh = byId("sumKwh");
+    const deviceCount = byId("deviceCount");
+    const riskLevel = byId("riskLevel");
+    const highestDevice = byId("highestDevice");
+    const ledgerErr = byId("ledgerErr");
+    const topHint = byId("topHint");
+    const emptyState = byId("emptyState");
+    const devicesCard = byId("devicesCard");
+    const deviceList = byId("deviceList");
+    const insightStatus = byId("insightStatus");
+    const insightDetective = byId("insightDetective");
+    const insightKiller = byId("insightKiller");
+    const insightActions = byId("insightActions");
+    const insightWarnings = byId("insightWarnings");
+    const refreshBtn = byId("refreshBtn");
+    const clearBtn = byId("clearBtn");
+    const goUploadBtn = byId("goUploadBtn");
+    const emptyGoUploadBtn = byId("emptyGoUploadBtn");
+
+    let currentDevices = [];
+    let currentSummary = null;
+    let insightVersion = 0;
+
+    function yuan(v) { return v == null ? "-" : `¥ ${Number(v).toFixed(2)}`; }
+    function kwh(v) { return v == null ? "-" : `${Number(v).toFixed(3)} kWh`; }
+
+    function setList(el, items) {
+      const safeItems = Array.isArray(items) && items.length ? items : ["-"];
+      el.innerHTML = "";
+      safeItems.forEach((x) => {
+        const li = document.createElement("li");
+        li.textContent = String(x);
+        el.appendChild(li);
+      });
+    }
+
+    function pickCostKiller(insights) {
+      if (!Array.isArray(insights) || insights.length === 0) return "-";
+      const tagged = insights.find((x) => typeof x === "string" && x.toLowerCase().includes("cost_killer"));
+      return tagged || insights[0];
+    }
+
+    function computeRiskLevel(devices) {
+      if (!Array.isArray(devices) || devices.length === 0) return "unknown";
+      const levels = devices.map((x) => String(x.risk_level || "unknown").toLowerCase());
+      if (levels.includes("high")) return "high";
+      if (levels.includes("medium")) return "medium";
+      if (levels.includes("low")) return "low";
+      return "unknown";
+    }
+
+    function highestCostDeviceName(devices, summary) {
+      const id = summary?.highest_cost_device_id;
+      if (!id) return "-";
+      const hit = devices.find((x) => x.id === id);
+      if (!hit) return "-";
+      return `${hit.name}（${yuan(hit.monthly_yuan)}）`;
+    }
+
+    async function deleteDevice(deviceId) {
+      if (!confirm("确认删除这个电器吗？")) return;
+      const res = await fetch(`/api/v1/ledger/devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" });
+      if (!res.ok) {
+        ledgerErr.textContent = "删除失败，请稍后重试。";
+        return;
+      }
+      await loadLedger();
+    }
+
+    function renderDevices(devices) {
+      deviceList.innerHTML = "";
+      devices.forEach((x) => {
+        const wrap = document.createElement("div");
+        wrap.className = "device-item";
+        wrap.innerHTML = `
+          <div class="kv"><b>${x.name || "-"}</b></div>
+          <div class="kv">device_type: ${x.device_type || "-"}</div>
+          <div class="kv">monthly_yuan: ${yuan(x.monthly_yuan)}</div>
+          <div class="kv">monthly_kwh: ${kwh(x.monthly_kwh)}</div>
+          <div class="kv">risk_level: ${x.risk_level || "-"}</div>
+          <div class="kv">algorithm_path: ${x.algorithm_path || "-"}</div>
+          <div class="kv">confidence: ${x.confidence == null ? "-" : Number(x.confidence).toFixed(4)}</div>
+        `;
+        const btn = document.createElement("button");
+        btn.className = "btn btn-danger";
+        btn.type = "button";
+        btn.textContent = "删除";
+        btn.addEventListener("click", () => deleteDevice(x.id));
+        wrap.appendChild(btn);
+        deviceList.appendChild(wrap);
+      });
+    }
+
+    function buildAgentPayload(devices, summary) {
+      const ruleInsights = [];
+      const r = computeRiskLevel(devices);
+      ruleInsights.push(`ledger_device_count: ${summary?.device_count ?? 0}/${summary?.max_devices ?? 5}`);
+      ruleInsights.push(`ledger_risk_level: ${r}`);
+      if ((summary?.has_low_confidence_items)) ruleInsights.push("ledger_has_low_confidence_items: true");
+      if (summary?.highest_cost_device_id) ruleInsights.push(`highest_cost_device_id: ${summary.highest_cost_device_id}`);
+
+      return {
+        ledger_summary: {
+          total_monthly_yuan: summary?.total_monthly_yuan ?? 0,
+          total_monthly_kwh: summary?.total_monthly_kwh ?? 0,
+          device_count: summary?.device_count ?? 0,
+          max_devices: summary?.max_devices ?? 5,
+          highest_cost_device_id: summary?.highest_cost_device_id ?? null,
+          highest_cost_ratio: summary?.highest_cost_ratio ?? 0
+        },
+        devices: devices.map((x) => ({
+          id: x.id,
+          name: x.name,
+          device_type: x.device_type,
+          monthly_yuan: x.monthly_yuan,
+          monthly_kwh: x.monthly_kwh,
+          risk_level: x.risk_level,
+          confidence: x.confidence,
+          algorithm_path: x.algorithm_path
+        })),
+        rule_insights: ruleInsights,
+        tenant_context: { page: "ledger_dashboard" }
+      };
+    }
+
+    async function loadAgentInsights(devices, summary) {
+      const version = ++insightVersion;
+      if (!devices.length) {
+        insightStatus.textContent = "账本为空，暂无洞察。";
+        insightDetective.textContent = "-";
+        insightKiller.textContent = "-";
+        setList(insightActions, ["-"]);
+        setList(insightWarnings, ["-"]);
+        return;
+      }
+      insightStatus.textContent = "正在生成洞察...";
+      try {
+        const resp = await fetch("/api/v1/agent/insights", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildAgentPayload(devices, summary))
+        });
+        const out = await resp.json();
+        if (version !== insightVersion) return;
+        if (!resp.ok) {
+          insightStatus.textContent = "洞察生成失败（后端错误）";
+          return;
+        }
+        insightDetective.textContent = `${out.headline || "-"}：${out.summary || "-"}`;
+        insightKiller.textContent = pickCostKiller(out.insights);
+        setList(insightActions, out.actions);
+        setList(insightWarnings, [...(out.warnings || []), ...(out.confidence_notes || [])]);
+        insightStatus.textContent = "洞察已更新";
+      } catch (_) {
+        if (version !== insightVersion) return;
+        insightStatus.textContent = "洞察生成失败（网络异常）";
+      }
+    }
+
+    async function loadLedger() {
+      ledgerErr.textContent = "";
+      try {
+        const resp = await fetch("/api/v1/ledger/devices");
+        const payload = await resp.json();
+        if (!resp.ok || !payload.success) {
+          ledgerErr.textContent = payload?.detail?.message || payload?.message || "账本加载失败。";
+          return;
+        }
+        currentDevices = Array.isArray(payload.devices) ? payload.devices : [];
+        currentSummary = payload.summary || {};
+
+        sumYuan.textContent = yuan(currentSummary.total_monthly_yuan);
+        sumKwh.textContent = kwh(currentSummary.total_monthly_kwh);
+        deviceCount.textContent = `${currentSummary.device_count ?? 0}/${currentSummary.max_devices ?? 5}`;
+        riskLevel.textContent = computeRiskLevel(currentDevices);
+        highestDevice.textContent = `最贵设备：${highestCostDeviceName(currentDevices, currentSummary)}`;
+        topHint.textContent = `最多支持 ${currentSummary.max_devices ?? 5} 个电器，超过时以后端返回为准。`;
+
+        if (!currentDevices.length) {
+          emptyState.classList.remove("hidden");
+          devicesCard.classList.add("hidden");
+        } else {
+          emptyState.classList.add("hidden");
+          devicesCard.classList.remove("hidden");
+          renderDevices(currentDevices);
+        }
+        loadAgentInsights(currentDevices, currentSummary);
+      } catch (_) {
+        ledgerErr.textContent = "账本加载失败（网络异常）。";
+      }
+    }
+
+    async function clearLedger() {
+      if (!confirm("确认清空账本？该操作不可撤销。")) return;
+      const res = await fetch("/api/v1/ledger/devices", { method: "DELETE" });
+      if (!res.ok) {
+        ledgerErr.textContent = "清空失败，请稍后重试。";
+        return;
+      }
+      await loadLedger();
+    }
+
+    goUploadBtn.addEventListener("click", () => { location.href = "/prototype/upload.html"; });
+    emptyGoUploadBtn.addEventListener("click", () => { location.href = "/prototype/upload.html"; });
+    refreshBtn.addEventListener("click", loadLedger);
+    clearBtn.addEventListener("click", clearLedger);
+
+    loadLedger();
+  </script>
+</body>
+</html>

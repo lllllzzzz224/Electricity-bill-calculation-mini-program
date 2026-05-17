@@ -19,6 +19,7 @@ PRIMARY_MODULES: Dict[str, DeviceModule] = {
 }
 
 GENERIC_DEVICE_TYPES = {"COOKING_HEATING", "HAIR_DRYER", "CUSTOM"}
+SUPPORTED_DEVICE_TYPES = set(PRIMARY_MODULES.keys()) | GENERIC_DEVICE_TYPES
 
 
 def get_device_module(device_type: str) -> DeviceModule:
@@ -65,4 +66,3 @@ def resolve_device_routing(
     if selected_device_type in PRIMARY_MODULES and detected_device_type in PRIMARY_MODULES:
         return detected_device_type, warning
     return selected_device_type, warning
-

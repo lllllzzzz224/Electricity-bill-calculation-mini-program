@@ -16,6 +16,18 @@ CONF_THRESHOLD = float(os.getenv("OCR_CONF_THRESHOLD", "0.70"))
 MODEL_DIR_CACHE: Optional[Tuple[str, str, str]] = None
 
 
+def _env_bool(name: str, default: bool) -> bool:
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in {"1", "true", "yes", "on"}
+
+
+OCR_IR_OPTIM = _env_bool("OCR_IR_OPTIM", False)
+OCR_ENABLE_MKLDNN = _env_bool("OCR_ENABLE_MKLDNN", False)
+OCR_CPU_THREADS = int(os.getenv("OCR_CPU_THREADS", "1"))
+
+
 @dataclass
 class TextLine:
     text: str
@@ -92,17 +104,23 @@ def _get_ocr_instance() -> Any:
             from paddleocr import PaddleOCR
 
             model_dirs = _resolve_windows_model_dirs()
+            common_kwargs = {
+                "use_angle_cls": True,
+                "lang": "ch",
+                "show_log": False,
+                "ir_optim": OCR_IR_OPTIM,
+                "enable_mkldnn": OCR_ENABLE_MKLDNN,
+                "cpu_threads": max(1, OCR_CPU_THREADS),
+            }
             if model_dirs:
                 OCR_INSTANCE = PaddleOCR(
-                    use_angle_cls=True,
-                    lang="ch",
-                    show_log=False,
+                    **common_kwargs,
                     det_model_dir=model_dirs[0],
                     rec_model_dir=model_dirs[1],
                     cls_model_dir=model_dirs[2],
                 )
             else:
-                OCR_INSTANCE = PaddleOCR(use_angle_cls=True, lang="ch", show_log=False)
+                OCR_INSTANCE = PaddleOCR(**common_kwargs)
     return OCR_INSTANCE
 
 

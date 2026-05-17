@@ -1,0 +1,3238 @@
+[
+  {
+    "file": "屏幕截图 2026-05-11 191158.png",
+    "request_id": "ocr-a7bd2be577",
+    "power_w": 1121.25,
+    "algorithm_path": "algorithm2",
+    "source": "ac_fixed_dynamic",
+    "message": "ok",
+    "energy": {
+      "min_kwh": 269.1,
+      "default_kwh": 269.1,
+      "max_kwh": 269.1
+    },
+    "bill": {
+      "min_yuan": 403.65,
+      "default_yuan": 403.65,
+      "max_yuan": 403.65
+    },
+    "trace": {
+      "image_info": {
+        "original_width": 649,
+        "original_height": 838,
+        "uploaded_size_bytes": 592922
+      },
+      "preprocess_trace": {
+        "roi_input": null,
+        "perspective_rectified": false,
+        "rectified_success": false,
+        "used_branch": "original",
+        "crop_box": null,
+        "crop_width": null,
+        "crop_height": null,
+        "resize_applied": false
+      },
+      "ocr_trace": {
+        "line_count": 9,
+        "raw_lines": [
+          {
+            "text": "贝的型导",
+            "confidence": 0.5374776124954224,
+            "box": {
+              "x1": 28.0,
+              "y1": 63.0,
+              "x2": 155.0,
+              "y2": 103.0
+            },
+            "center_x": 91.5,
+            "center_y": 83.0,
+            "normalized_x": 0.141,
+            "normalized_y": 0.099
+          },
+          {
+            "text": "能低 尔",
+            "confidence": 0.8032436966896057,
+            "box": {
+              "x1": 3.0,
+              "y1": 153.0,
+              "x2": 578.0,
+              "y2": 189.0
+            },
+            "center_x": 290.5,
+            "center_y": 171.0,
+            "normalized_x": 0.4476,
+            "normalized_y": 0.2041
+          },
+          {
+            "text": "2",
+            "confidence": 0.9991613626480103,
+            "box": {
+              "x1": 260.0,
+              "y1": 181.0,
+              "x2": 299.0,
+              "y2": 220.0
+            },
+            "center_x": 279.5,
+            "center_y": 200.5,
+            "normalized_x": 0.4307,
+            "normalized_y": 0.2393
+          },
+          {
+            "text": "3",
+            "confidence": 0.9972977042198181,
+            "box": {
+              "x1": 308.0,
+              "y1": 237.0,
+              "x2": 348.0,
+              "y2": 273.0
+            },
+            "center_x": 328.0,
+            "center_y": 255.0,
+            "normalized_x": 0.5054,
+            "normalized_y": 0.3043
+          },
+          {
+            "text": "3.47",
+            "confidence": 0.999176561832428,
+            "box": {
+              "x1": 484.0,
+              "y1": 346.0,
+              "x2": 588.0,
+              "y2": 394.0
+            },
+            "center_x": 536.0,
+            "center_y": 370.0,
+            "normalized_x": 0.8259,
+            "normalized_y": 0.4415
+          },
+          {
+            "text": "能效比 750",
+            "confidence": 0.9938725829124451,
+            "box": {
+              "x1": 19.0,
+              "y1": 403.0,
+              "x2": 594.0,
+              "y2": 471.0
+            },
+            "center_x": 306.5,
+            "center_y": 437.0,
+            "normalized_x": 0.4723,
+            "normalized_y": 0.5215
+          },
+          {
+            "text": "榆人功率（W） 2600",
+            "confidence": 0.9065995216369629,
+            "box": {
+              "x1": 18.0,
+              "y1": 476.0,
+              "x2": 596.0,
+              "y2": 537.0
+            },
+            "center_x": 307.0,
+            "center_y": 506.5,
+            "normalized_x": 0.473,
+            "normalized_y": 0.6044
+          },
+          {
+            "text": "制羚（W）",
+            "confidence": 0.7417031526565552,
+            "box": {
+              "x1": 19.0,
+              "y1": 534.0,
+              "x2": 250.0,
+              "y2": 594.0
+            },
+            "center_x": 134.5,
+            "center_y": 564.0,
+            "normalized_x": 0.2072,
+            "normalized_y": 0.673
+          },
+          {
+            "text": "密据国家楼准：GB12021.3-2010",
+            "confidence": 0.8884270787239075,
+            "box": {
+              "x1": 68.0,
+              "y1": 615.0,
+              "x2": 527.0,
+              "y2": 701.0
+            },
+            "center_x": 297.5,
+            "center_y": 658.0,
+            "normalized_x": 0.4584,
+            "normalized_y": 0.7852
+          }
+        ]
+      },
+      "ac_field_trace": {
+        "candidate_count": 13,
+        "candidates": [
+          {
+            "field": "cooling_capacity_w",
+            "value": 2600.0,
+            "score": 0.8788,
+            "label_similarity": 0.6768,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9066,
+            "source_text": "榆人功率（W） 2600",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2600.0,
+            "score": 0.8444,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.9066,
+            "source_text": "榆人功率（W） 2600",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 7.5,
+            "score": 0.807,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9939,
+            "source_text": "能效比 750",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2010.0,
+            "score": 0.7877,
+            "label_similarity": 0.6768,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8884,
+            "source_text": "密据国家楼准：GB12021.3-2010",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2010.0,
+            "score": 0.7877,
+            "label_similarity": 0.6768,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8884,
+            "source_text": "密据国家楼准：GB12021.3-2010",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.47,
+            "score": 0.73,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "3.47",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 750.0,
+            "score": 0.7296,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9939,
+            "source_text": "能效比 750",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 2.0,
+            "score": 0.6999,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.0,
+            "score": 0.6998,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9973,
+            "source_text": "3",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 7.5,
+            "score": 0.5796,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9939,
+            "source_text": "能效比 750",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.47,
+            "score": 0.55,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "3.47",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9992,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.0,
+            "score": 0.5198,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9973,
+            "source_text": "3",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "template_type": "fixed_gb12021_3",
+        "template_regions": {
+          "eer_or_apf": {
+            "y_range": [
+              186.5,
+              301.5
+            ],
+            "x_range": [
+              91.5,
+              335.98
+            ]
+          },
+          "input_power_w": {
+            "y_range": [
+              284.25,
+              439.5
+            ],
+            "x_range": [
+              91.5,
+              536.0
+            ]
+          },
+          "cooling_capacity_w": {
+            "y_range": [
+              313.0,
+              531.5
+            ],
+            "x_range": [
+              91.5,
+              536.0
+            ]
+          },
+          "seasonal_kwh": {
+            "y_range": [
+              456.75,
+              658.0
+            ],
+            "x_range": [
+              91.5,
+              536.0
+            ]
+          }
+        },
+        "cooling_season_kwh": [],
+        "heating_season_kwh": [],
+        "input_power_w": [
+          {
+            "field": "input_power_w",
+            "value": 2600.0,
+            "score": 0.8444,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.9066,
+            "source_text": "榆人功率（W） 2600",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2010.0,
+            "score": 0.7877,
+            "label_similarity": 0.6768,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8884,
+            "source_text": "密据国家楼准：GB12021.3-2010",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 750.0,
+            "score": 0.7296,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9939,
+            "source_text": "能效比 750",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 7.5,
+            "score": 0.5796,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9939,
+            "source_text": "能效比 750",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.47,
+            "score": 0.55,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "3.47",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9992,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.0,
+            "score": 0.5198,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9973,
+            "source_text": "3",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "rated_input_power_w": [
+          {
+            "field": "rated_input_power_w",
+            "value": 2010.0,
+            "score": 0.7877,
+            "label_similarity": 0.6768,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8884,
+            "source_text": "密据国家楼准：GB12021.3-2010",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          }
+        ],
+        "max_input_power_w": [],
+        "cooling_capacity_w": [
+          {
+            "field": "cooling_capacity_w",
+            "value": 2600.0,
+            "score": 0.8788,
+            "label_similarity": 0.6768,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9066,
+            "source_text": "榆人功率（W） 2600",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          }
+        ],
+        "eer_or_apf": [
+          {
+            "field": "eer_or_apf",
+            "value": 7.5,
+            "score": 0.807,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9939,
+            "source_text": "能效比 750",
+            "template_score": 0.94,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.47,
+            "score": 0.73,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "3.47",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 2.0,
+            "score": 0.6999,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.0,
+            "score": 0.6998,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9973,
+            "source_text": "3",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "special_number_bindings": {
+          "3.47": [
+            {
+              "field": "eer_or_apf",
+              "value": 3.47,
+              "score": 0.73,
+              "label_similarity": 1.0,
+              "range_score": 1.0,
+              "unit_score": 0.25,
+              "layout_score": 0.75,
+              "ocr_conf_score": 0.9992,
+              "source_text": "3.47",
+              "template_score": 0.0,
+              "method": "label_rule"
+            },
+            {
+              "field": "input_power_w",
+              "value": 3.47,
+              "score": 0.55,
+              "label_similarity": 1.0,
+              "range_score": 0.4,
+              "unit_score": 0.25,
+              "layout_score": 0.5,
+              "ocr_conf_score": 0.9992,
+              "source_text": "3.47",
+              "template_score": 0.0,
+              "method": "label_rule"
+            }
+          ],
+          "750.0": [
+            {
+              "field": "input_power_w",
+              "value": 750.0,
+              "score": 0.7296,
+              "label_similarity": 1.0,
+              "range_score": 1.0,
+              "unit_score": 0.25,
+              "layout_score": 0.75,
+              "ocr_conf_score": 0.9939,
+              "source_text": "能效比 750",
+              "template_score": 0.0,
+              "method": "label_rule"
+            }
+          ],
+          "2600.0": [
+            {
+              "field": "cooling_capacity_w",
+              "value": 2600.0,
+              "score": 0.8788,
+              "label_similarity": 0.6768,
+              "range_score": 1.0,
+              "unit_score": 1.0,
+              "layout_score": 0.92,
+              "ocr_conf_score": 0.9066,
+              "source_text": "榆人功率（W） 2600",
+              "template_score": 0.94,
+              "method": "template_fixed_stack"
+            },
+            {
+              "field": "input_power_w",
+              "value": 2600.0,
+              "score": 0.8444,
+              "label_similarity": 1.0,
+              "range_score": 1.0,
+              "unit_score": 1.0,
+              "layout_score": 1.0,
+              "ocr_conf_score": 0.9066,
+              "source_text": "榆人功率（W） 2600",
+              "template_score": 0.0,
+              "method": "label_rule"
+            }
+          ]
+        }
+      },
+      "routing_trace": {
+        "selected_algorithm_path": "algorithm2",
+        "selected_power_w": 1121.2499999999998,
+        "selected_field_source": "ac_fixed_dynamic",
+        "selected_power_origin": "direct_from_ocr_field",
+        "selected_formula": "algorithm2: E_day=(Pmax/1000)*t1 + (Prated*0.35/1000)*t2; power_w from exact_energy",
+        "rejected_candidates": [
+          {
+            "field": "input_power_w",
+            "value": 2010.0,
+            "score": 0.7877,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.47,
+            "score": 0.73,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 750.0,
+            "score": 0.7296,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 2.0,
+            "score": 0.6999,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.0,
+            "score": 0.6998,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 7.5,
+            "score": 0.5796,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.47,
+            "score": 0.55,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.0,
+            "score": 0.5198,
+            "reason": "score_below_min"
+          }
+        ],
+        "branch_compare": {
+          "selected_branch": "original",
+          "original": {
+            "line_count": 9,
+            "candidate_count": 13,
+            "algorithm_path": "algorithm2"
+          },
+          "rectified": {
+            "line_count": 9,
+            "candidate_count": 12,
+            "algorithm_path": "algorithm2"
+          }
+        }
+      },
+      "billing_trace": {
+        "hours_per_day": 8.0,
+        "days": 30,
+        "rate": 1.5,
+        "monthly_kwh": 269.1,
+        "monthly_yuan": 403.65
+      },
+      "debug_images": {
+        "original_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-a7bd2be577\\01_original.png",
+        "roi_cropped_image": null,
+        "rectified_image": null,
+        "final_ocr_input_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-a7bd2be577\\04_final_ocr_input.png"
+      }
+    }
+  },
+  {
+    "file": "462b3892-7ffe-4d57-a7d1-c1d885d92c45.jpg",
+    "request_id": "ocr-b949a37e83",
+    "power_w": 163.73,
+    "algorithm_path": "algorithm1",
+    "source": "season_kwh_1136",
+    "message": "low confidence candidate requires confirmation",
+    "energy": {
+      "min_kwh": 39.3,
+      "default_kwh": 39.3,
+      "max_kwh": 39.3
+    },
+    "bill": {
+      "min_yuan": 58.94,
+      "default_yuan": 58.94,
+      "max_yuan": 58.94
+    },
+    "trace": {
+      "image_info": {
+        "original_width": 1109,
+        "original_height": 1479,
+        "uploaded_size_bytes": 268177
+      },
+      "preprocess_trace": {
+        "roi_input": null,
+        "perspective_rectified": false,
+        "rectified_success": false,
+        "used_branch": "original",
+        "crop_box": null,
+        "crop_width": null,
+        "crop_height": null,
+        "resize_applied": false
+      },
+      "ocr_trace": {
+        "line_count": 19,
+        "raw_lines": [
+          {
+            "text": "Rewatt",
+            "confidence": 0.9670405387878418,
+            "box": {
+              "x1": 394.0,
+              "y1": 231.0,
+              "x2": 640.0,
+              "y2": 292.0
+            },
+            "center_x": 517.0,
+            "center_y": 261.5,
+            "normalized_x": 0.517,
+            "normalized_y": 0.1962
+          },
+          {
+            "text": "绿瓦数位恒温電热水器",
+            "confidence": 0.7744846343994141,
+            "box": {
+              "x1": 338.0,
+              "y1": 298.0,
+              "x2": 715.0,
+              "y2": 348.0
+            },
+            "center_x": 526.5,
+            "center_y": 323.0,
+            "normalized_x": 0.5265,
+            "normalized_y": 0.2423
+          },
+          {
+            "text": "型号:QR-001A (封開式）",
+            "confidence": 0.7669340372085571,
+            "box": {
+              "x1": 316.0,
+              "y1": 357.0,
+              "x2": 730.0,
+              "y2": 406.0
+            },
+            "center_x": 523.0,
+            "center_y": 381.5,
+            "normalized_x": 0.523,
+            "normalized_y": 0.2862
+          },
+          {
+            "text": "额定電：220V/60Hz",
+            "confidence": 0.9645832777023315,
+            "box": {
+              "x1": 318.0,
+              "y1": 408.0,
+              "x2": 659.0,
+              "y2": 452.0
+            },
+            "center_x": 488.5,
+            "center_y": 430.0,
+            "normalized_x": 0.4885,
+            "normalized_y": 0.3226
+          },
+          {
+            "text": "额定電流：0-30A",
+            "confidence": 0.9512532353401184,
+            "box": {
+              "x1": 321.0,
+              "y1": 455.0,
+              "x2": 577.0,
+              "y2": 500.0
+            },
+            "center_x": 449.0,
+            "center_y": 477.5,
+            "normalized_x": 0.449,
+            "normalized_y": 0.3582
+          },
+          {
+            "text": "额定消耗電功率：0-6.5KW",
+            "confidence": 0.9490423798561096,
+            "box": {
+              "x1": 322.0,
+              "y1": 501.0,
+              "x2": 719.0,
+              "y2": 546.0
+            },
+            "center_x": 520.5,
+            "center_y": 523.5,
+            "normalized_x": 0.5205,
+            "normalized_y": 0.3927
+          },
+          {
+            "text": "额定壓力：0.7MPa",
+            "confidence": 0.9000821709632874,
+            "box": {
+              "x1": 322.0,
+              "y1": 552.0,
+              "x2": 600.0,
+              "y2": 590.0
+            },
+            "center_x": 461.0,
+            "center_y": 571.0,
+            "normalized_x": 0.461,
+            "normalized_y": 0.4284
+          },
+          {
+            "text": "使用流量：1.6L-6L",
+            "confidence": 0.9884851574897766,
+            "box": {
+              "x1": 326.0,
+              "y1": 595.0,
+              "x2": 595.0,
+              "y2": 635.0
+            },
+            "center_x": 460.5,
+            "center_y": 615.0,
+            "normalized_x": 0.4605,
+            "normalized_y": 0.4614
+          },
+          {
+            "text": "熱效率：112%",
+            "confidence": 0.9335322380065918,
+            "box": {
+              "x1": 326.0,
+              "y1": 643.0,
+              "x2": 539.0,
+              "y2": 681.0
+            },
+            "center_x": 432.5,
+            "center_y": 662.0,
+            "normalized_x": 0.4325,
+            "normalized_y": 0.4966
+          },
+          {
+            "text": "防水等级：IPX4",
+            "confidence": 0.9629497528076172,
+            "box": {
+              "x1": 329.0,
+              "y1": 687.0,
+              "x2": 557.0,
+              "y2": 725.0
+            },
+            "center_x": 443.0,
+            "center_y": 706.0,
+            "normalized_x": 0.443,
+            "normalized_y": 0.5296
+          },
+          {
+            "text": "生產國别：台灣 R54538",
+            "confidence": 0.9637635350227356,
+            "box": {
+              "x1": 335.0,
+              "y1": 722.0,
+              "x2": 708.0,
+              "y2": 766.0
+            },
+            "center_x": 521.5,
+            "center_y": 744.0,
+            "normalized_x": 0.5215,
+            "normalized_y": 0.5581
+          },
+          {
+            "text": "製造年份：2020 RoHS(Pb)",
+            "confidence": 0.9637724757194519,
+            "box": {
+              "x1": 335.0,
+              "y1": 752.0,
+              "x2": 729.0,
+              "y2": 808.0
+            },
+            "center_x": 532.0,
+            "center_y": 780.0,
+            "normalized_x": 0.532,
+            "normalized_y": 0.5851
+          },
+          {
+            "text": "製造号碼：QR001A200321B",
+            "confidence": 0.95843505859375,
+            "box": {
+              "x1": 335.0,
+              "y1": 811.0,
+              "x2": 744.0,
+              "y2": 853.0
+            },
+            "center_x": 539.5,
+            "center_y": 832.0,
+            "normalized_x": 0.5395,
+            "normalized_y": 0.6242
+          },
+          {
+            "text": "麗源光電股份有限公司",
+            "confidence": 0.9245989918708801,
+            "box": {
+              "x1": 338.0,
+              "y1": 858.0,
+              "x2": 594.0,
+              "y2": 887.0
+            },
+            "center_x": 466.0,
+            "center_y": 872.5,
+            "normalized_x": 0.466,
+            "normalized_y": 0.6545
+          },
+          {
+            "text": "新北市土城區中央路三段89巷12号",
+            "confidence": 0.9444923400878906,
+            "box": {
+              "x1": 337.0,
+              "y1": 886.0,
+              "x2": 732.0,
+              "y2": 918.0
+            },
+            "center_x": 534.5,
+            "center_y": 902.0,
+            "normalized_x": 0.5345,
+            "normalized_y": 0.6767
+          },
+          {
+            "text": "服务专線：0800-500-186",
+            "confidence": 0.8953447937965393,
+            "box": {
+              "x1": 338.0,
+              "y1": 921.0,
+              "x2": 622.0,
+              "y2": 948.0
+            },
+            "center_x": 480.0,
+            "center_y": 934.5,
+            "normalized_x": 0.48,
+            "normalized_y": 0.7011
+          },
+          {
+            "text": "www.rewatt.com.tw",
+            "confidence": 0.9759592413902283,
+            "box": {
+              "x1": 338.0,
+              "y1": 952.0,
+              "x2": 578.0,
+              "y2": 982.0
+            },
+            "center_x": 458.0,
+            "center_y": 967.0,
+            "normalized_x": 0.458,
+            "normalized_y": 0.7254
+          },
+          {
+            "text": "標若自行撕除造成無法辨别",
+            "confidence": 0.8579859137535095,
+            "box": {
+              "x1": 351.0,
+              "y1": 997.0,
+              "x2": 723.0,
+              "y2": 1030.0
+            },
+            "center_x": 537.0,
+            "center_y": 1013.5,
+            "normalized_x": 0.537,
+            "normalized_y": 0.7603
+          },
+          {
+            "text": "亦不享有保固服務",
+            "confidence": 0.9847467541694641,
+            "box": {
+              "x1": 351.0,
+              "y1": 1031.0,
+              "x2": 580.0,
+              "y2": 1065.0
+            },
+            "center_x": 465.5,
+            "center_y": 1048.0,
+            "normalized_x": 0.4655,
+            "normalized_y": 0.7862
+          }
+        ]
+      },
+      "ac_field_trace": {
+        "candidate_count": 30,
+        "candidates": [
+          {
+            "field": "eer_or_apf",
+            "value": 5.0,
+            "score": 0.7411,
+            "label_similarity": 0.68,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8953,
+            "source_text": "服务专線：0800-500-186",
+            "template_score": 0.62,
+            "method": "template_inverter_stack"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 186.0,
+            "score": 0.7351,
+            "label_similarity": 0.66,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8953,
+            "source_text": "服务专線：0800-500-186",
+            "template_score": 0.62,
+            "method": "template_inverter_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 602.0,
+            "score": 0.7279,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2020.0,
+            "score": 0.7272,
+            "label_similarity": 0.62,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9638,
+            "source_text": "製造年份：2020 RoHS(Pb)",
+            "template_score": 0.62,
+            "method": "template_inverter_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 6.5,
+            "score": 0.6969,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.949,
+            "source_text": "额定消耗電功率：0-6.5KW",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.61,
+            "score": 0.5793,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 61.0,
+            "score": 0.5793,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 220.0,
+            "score": 0.5779,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.2,
+            "score": 0.5779,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 6.02,
+            "score": 0.5779,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 30.0,
+            "score": 0.5771,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9513,
+            "source_text": "额定電流：0-30A",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 0.7,
+            "score": 0.574,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9001,
+            "source_text": "额定壓力：0.7MPa",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 602.0,
+            "score": 0.5542,
+            "label_similarity": 0.4211,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 112.0,
+            "score": 0.546,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.12,
+            "score": 0.546,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.0,
+            "score": 0.536,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.7669,
+            "source_text": "型号:QR-001A (封開式）",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 6.5,
+            "score": 0.5233,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.949,
+            "source_text": "额定消耗電功率：0-6.5KW",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 4.0,
+            "score": 0.5178,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9629,
+            "source_text": "防水等级：IPX4",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.61,
+            "score": 0.4056,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 61.0,
+            "score": 0.4056,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 220.0,
+            "score": 0.4042,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2.2,
+            "score": 0.4042,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 6.02,
+            "score": 0.4042,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 30.0,
+            "score": 0.4034,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9513,
+            "source_text": "额定電流：0-30A",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 0.7,
+            "score": 0.4003,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9001,
+            "source_text": "额定壓力：0.7MPa",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 77.0,
+            "score": 0.3937,
+            "label_similarity": 0.2857,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.967,
+            "source_text": "Rewatt",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 112.0,
+            "score": 0.3723,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.12,
+            "score": 0.3723,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.0,
+            "score": 0.3623,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.7669,
+            "source_text": "型号:QR-001A (封開式）",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 4.0,
+            "score": 0.3441,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9629,
+            "source_text": "防水等级：IPX4",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "template_type": "inverter_gb21455",
+        "template_regions": {
+          "eer_or_apf": {
+            "y_range": [
+              340.15,
+              497.45
+            ],
+            "x_range": [
+              432.5,
+              539.5
+            ]
+          },
+          "input_power_w": {
+            "y_range": [
+              497.45,
+              749.13
+            ],
+            "x_range": [
+              432.5,
+              539.5
+            ]
+          },
+          "cooling_capacity_w": {
+            "y_range": [
+              497.45,
+              827.78
+            ],
+            "x_range": [
+              432.5,
+              539.5
+            ]
+          },
+          "seasonal_kwh": {
+            "y_range": [
+              717.67,
+              1048.0
+            ],
+            "x_range": [
+              432.5,
+              539.5
+            ]
+          }
+        },
+        "cooling_season_kwh": [
+          {
+            "field": "cooling_season_kwh",
+            "value": 186.0,
+            "score": 0.7351,
+            "label_similarity": 0.66,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8953,
+            "source_text": "服务专線：0800-500-186",
+            "template_score": 0.62,
+            "method": "template_inverter_stack"
+          }
+        ],
+        "heating_season_kwh": [],
+        "input_power_w": [
+          {
+            "field": "input_power_w",
+            "value": 602.0,
+            "score": 0.7279,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 6.5,
+            "score": 0.6969,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.949,
+            "source_text": "额定消耗電功率：0-6.5KW",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.61,
+            "score": 0.5793,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 61.0,
+            "score": 0.5793,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 220.0,
+            "score": 0.5779,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.2,
+            "score": 0.5779,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 6.02,
+            "score": 0.5779,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 30.0,
+            "score": 0.5771,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9513,
+            "source_text": "额定電流：0-30A",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 0.7,
+            "score": 0.574,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9001,
+            "source_text": "额定壓力：0.7MPa",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 112.0,
+            "score": 0.546,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.12,
+            "score": 0.546,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.0,
+            "score": 0.536,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.7669,
+            "source_text": "型号:QR-001A (封開式）",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 4.0,
+            "score": 0.5178,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9629,
+            "source_text": "防水等级：IPX4",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "rated_input_power_w": [
+          {
+            "field": "rated_input_power_w",
+            "value": 602.0,
+            "score": 0.5542,
+            "label_similarity": 0.4211,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 6.5,
+            "score": 0.5233,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.949,
+            "source_text": "额定消耗電功率：0-6.5KW",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.61,
+            "score": 0.4056,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 61.0,
+            "score": 0.4056,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9885,
+            "source_text": "使用流量：1.6L-6L",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 220.0,
+            "score": 0.4042,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2.2,
+            "score": 0.4042,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 6.02,
+            "score": 0.4042,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9646,
+            "source_text": "额定電：220V/60Hz",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 30.0,
+            "score": 0.4034,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9513,
+            "source_text": "额定電流：0-30A",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 0.7,
+            "score": 0.4003,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9001,
+            "source_text": "额定壓力：0.7MPa",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 77.0,
+            "score": 0.3937,
+            "label_similarity": 0.2857,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.967,
+            "source_text": "Rewatt",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 112.0,
+            "score": 0.3723,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.12,
+            "score": 0.3723,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9335,
+            "source_text": "熱效率：112%",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.0,
+            "score": 0.3623,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.7669,
+            "source_text": "型号:QR-001A (封開式）",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 4.0,
+            "score": 0.3441,
+            "label_similarity": 0.4211,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.9629,
+            "source_text": "防水等级：IPX4",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "max_input_power_w": [],
+        "cooling_capacity_w": [
+          {
+            "field": "cooling_capacity_w",
+            "value": 2020.0,
+            "score": 0.7272,
+            "label_similarity": 0.62,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9638,
+            "source_text": "製造年份：2020 RoHS(Pb)",
+            "template_score": 0.62,
+            "method": "template_inverter_stack"
+          }
+        ],
+        "eer_or_apf": [
+          {
+            "field": "eer_or_apf",
+            "value": 5.0,
+            "score": 0.7411,
+            "label_similarity": 0.68,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.8953,
+            "source_text": "服务专線：0800-500-186",
+            "template_score": 0.62,
+            "method": "template_inverter_stack"
+          }
+        ],
+        "special_number_bindings": {
+          "3.47": [],
+          "750.0": [],
+          "2600.0": []
+        }
+      },
+      "routing_trace": {
+        "selected_algorithm_path": "algorithm1",
+        "selected_power_w": 163.73239436619718,
+        "selected_field_source": "season_kwh_1136",
+        "selected_power_origin": "direct_from_ocr_field",
+        "selected_formula": "algorithm1: power_w = (cooling_season_kwh / 1136) * 1000",
+        "rejected_candidates": [
+          {
+            "field": "input_power_w",
+            "value": 6.5,
+            "score": 0.6969,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.61,
+            "score": 0.5793,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 61.0,
+            "score": 0.5793,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 220.0,
+            "score": 0.5779,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.2,
+            "score": 0.5779,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 6.02,
+            "score": 0.5779,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 30.0,
+            "score": 0.5771,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 0.7,
+            "score": 0.574,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 112.0,
+            "score": 0.546,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.12,
+            "score": 0.546,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "input_power_w",
+            "value": 1.0,
+            "score": 0.536,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 6.5,
+            "score": 0.5233,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "input_power_w",
+            "value": 4.0,
+            "score": 0.5178,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.61,
+            "score": 0.4056,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 61.0,
+            "score": 0.4056,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 220.0,
+            "score": 0.4042,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2.2,
+            "score": 0.4042,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 6.02,
+            "score": 0.4042,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 30.0,
+            "score": 0.4034,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 0.7,
+            "score": 0.4003,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 77.0,
+            "score": 0.3937,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 112.0,
+            "score": 0.3723,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.12,
+            "score": 0.3723,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1.0,
+            "score": 0.3623,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 4.0,
+            "score": 0.3441,
+            "reason": "score_below_min"
+          }
+        ],
+        "branch_compare": {
+          "selected_branch": "original",
+          "original": {
+            "line_count": 19,
+            "candidate_count": 30,
+            "algorithm_path": "algorithm1"
+          },
+          "rectified": {
+            "line_count": 19,
+            "candidate_count": 30,
+            "algorithm_path": "algorithm1"
+          }
+        }
+      },
+      "billing_trace": {
+        "hours_per_day": 8.0,
+        "days": 30,
+        "rate": 1.5,
+        "monthly_kwh": 39.3,
+        "monthly_yuan": 58.94
+      },
+      "debug_images": {
+        "original_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-b949a37e83\\01_original.png",
+        "roi_cropped_image": null,
+        "rectified_image": null,
+        "final_ocr_input_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-b949a37e83\\04_final_ocr_input.png"
+      }
+    }
+  },
+  {
+    "file": "d3029266a00fe879ae33ad42d67238bf.jpg",
+    "request_id": "ocr-31db8fc404",
+    "power_w": 465.75,
+    "algorithm_path": "algorithm2",
+    "source": "ac_curve_dynamic",
+    "message": "low confidence candidate requires confirmation",
+    "energy": {
+      "min_kwh": 111.78,
+      "default_kwh": 111.78,
+      "max_kwh": 111.78
+    },
+    "bill": {
+      "min_yuan": 167.67,
+      "default_yuan": 167.67,
+      "max_yuan": 167.67
+    },
+    "trace": {
+      "image_info": {
+        "original_width": 1260,
+        "original_height": 1682,
+        "uploaded_size_bytes": 311776
+      },
+      "preprocess_trace": {
+        "roi_input": null,
+        "perspective_rectified": true,
+        "rectified_success": true,
+        "used_branch": "rectified",
+        "crop_box": null,
+        "crop_width": null,
+        "crop_height": null,
+        "resize_applied": true
+      },
+      "ocr_trace": {
+        "line_count": 12,
+        "raw_lines": [
+          {
+            "text": "中国能效标识",
+            "confidence": 0.9762976765632629,
+            "box": {
+              "x1": 68.0,
+              "y1": 68.0,
+              "x2": 705.0,
+              "y2": 163.0
+            },
+            "center_x": 386.5,
+            "center_y": 115.5,
+            "normalized_x": 0.4831,
+            "normalized_y": 0.1119
+          },
+          {
+            "text": "CHINA ENERGYLABEL",
+            "confidence": 0.9700658917427063,
+            "box": {
+              "x1": 64.0,
+              "y1": 143.0,
+              "x2": 705.0,
+              "y2": 211.0
+            },
+            "center_x": 384.5,
+            "center_y": 177.0,
+            "normalized_x": 0.4806,
+            "normalized_y": 0.1715
+          },
+          {
+            "text": "广东美的制冷设备有限公司",
+            "confidence": 0.9837303161621094,
+            "box": {
+              "x1": 260.0,
+              "y1": 195.0,
+              "x2": 706.0,
+              "y2": 248.0
+            },
+            "center_x": 483.0,
+            "center_y": 221.5,
+            "normalized_x": 0.6038,
+            "normalized_y": 0.2146
+          },
+          {
+            "text": "生产者名称 KFR-35GW/DY-PA402(D3)",
+            "confidence": 0.9623973965644836,
+            "box": {
+              "x1": 64.0,
+              "y1": 227.0,
+              "x2": 707.0,
+              "y2": 294.0
+            },
+            "center_x": 385.5,
+            "center_y": 260.5,
+            "normalized_x": 0.4819,
+            "normalized_y": 0.2524
+          },
+          {
+            "text": "规格型号",
+            "confidence": 0.9355764389038086,
+            "box": {
+              "x1": 64.0,
+              "y1": 270.0,
+              "x2": 232.0,
+              "y2": 315.0
+            },
+            "center_x": 148.0,
+            "center_y": 292.5,
+            "normalized_x": 0.185,
+            "normalized_y": 0.2834
+          },
+          {
+            "text": "耗能低",
+            "confidence": 0.998497486114502,
+            "box": {
+              "x1": 26.0,
+              "y1": 375.0,
+              "x2": 138.0,
+              "y2": 418.0
+            },
+            "center_x": 82.0,
+            "center_y": 396.5,
+            "normalized_x": 0.1025,
+            "normalized_y": 0.3842
+          },
+          {
+            "text": "2",
+            "confidence": 0.9990403056144714,
+            "box": {
+              "x1": 343.0,
+              "y1": 438.0,
+              "x2": 385.0,
+              "y2": 476.0
+            },
+            "center_x": 364.0,
+            "center_y": 457.0,
+            "normalized_x": 0.455,
+            "normalized_y": 0.4428
+          },
+          {
+            "text": "耗能高",
+            "confidence": 0.9992691874504089,
+            "box": {
+              "x1": 28.0,
+              "y1": 527.0,
+              "x2": 137.0,
+              "y2": 566.0
+            },
+            "center_x": 82.5,
+            "center_y": 546.5,
+            "normalized_x": 0.1031,
+            "normalized_y": 0.5296
+          },
+          {
+            "text": "能效比 3.29",
+            "confidence": 0.9991784691810608,
+            "box": {
+              "x1": 56.0,
+              "y1": 673.0,
+              "x2": 724.0,
+              "y2": 740.0
+            },
+            "center_x": 390.0,
+            "center_y": 706.5,
+            "normalized_x": 0.4875,
+            "normalized_y": 0.6846
+          },
+          {
+            "text": "输人功率（W） 1080",
+            "confidence": 0.9873805046081543,
+            "box": {
+              "x1": 59.0,
+              "y1": 775.0,
+              "x2": 726.0,
+              "y2": 831.0
+            },
+            "center_x": 392.5,
+            "center_y": 803.0,
+            "normalized_x": 0.4906,
+            "normalized_y": 0.7781
+          },
+          {
+            "text": "制冷量（W） 3550",
+            "confidence": 0.9803622364997864,
+            "box": {
+              "x1": 60.0,
+              "y1": 840.0,
+              "x2": 726.0,
+              "y2": 895.0
+            },
+            "center_x": 393.0,
+            "center_y": 867.5,
+            "normalized_x": 0.4913,
+            "normalized_y": 0.8406
+          },
+          {
+            "text": "依据国家标准：GB12021.3-2010",
+            "confidence": 0.9819698333740234,
+            "box": {
+              "x1": 133.0,
+              "y1": 971.0,
+              "x2": 643.0,
+              "y2": 1022.0
+            },
+            "center_x": 388.0,
+            "center_y": 996.5,
+            "normalized_x": 0.485,
+            "normalized_y": 0.9656
+          }
+        ]
+      },
+      "ac_field_trace": {
+        "candidate_count": 28,
+        "candidates": [
+          {
+            "field": "input_power_w",
+            "value": 1080.0,
+            "score": 0.9056,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 1080.0,
+            "score": 0.9056,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 3550.0,
+            "score": 0.9052,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3550.0,
+            "score": 0.8188,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.29,
+            "score": 0.8164,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2010.0,
+            "score": 0.6989,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2010.0,
+            "score": 0.6989,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 2.0,
+            "score": 0.6699,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 1080.0,
+            "score": 0.6692,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 1080.0,
+            "score": 0.6492,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 3550.0,
+            "score": 0.6188,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 3550.0,
+            "score": 0.6188,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 1.81,
+            "score": 0.5915,
+            "label_similarity": 0.4444,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.9701,
+            "source_text": "CHINA ENERGYLABEL",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.29,
+            "score": 0.58,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 4.02,
+            "score": 0.5611,
+            "label_similarity": 0.4444,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9624,
+            "source_text": "生产者名称 KFR-35GW/DY-PA402(D3)",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.0,
+            "score": 0.5611,
+            "label_similarity": 0.4444,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9624,
+            "source_text": "生产者名称 KFR-35GW/DY-PA402(D3)",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 3.29,
+            "score": 0.55,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 1080.0,
+            "score": 0.5292,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2010.0,
+            "score": 0.4989,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 2010.0,
+            "score": 0.4989,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 3.29,
+            "score": 0.38,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 3.29,
+            "score": 0.38,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 3.29,
+            "score": 0.35,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2.0,
+            "score": 0.3199,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 2.0,
+            "score": 0.3199,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 2.0,
+            "score": 0.3199,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "template_type": "fixed_gb12021_3",
+        "template_regions": {
+          "eer_or_apf": {
+            "y_range": [
+              274.08,
+              450.28
+            ],
+            "x_range": [
+              82.0,
+              302.55
+            ]
+          },
+          "input_power_w": {
+            "y_range": [
+              423.85,
+              661.72
+            ],
+            "x_range": [
+              82.0,
+              483.0
+            ]
+          },
+          "cooling_capacity_w": {
+            "y_range": [
+              467.9,
+              802.68
+            ],
+            "x_range": [
+              82.0,
+              483.0
+            ]
+          },
+          "seasonal_kwh": {
+            "y_range": [
+              688.15,
+              996.5
+            ],
+            "x_range": [
+              82.0,
+              483.0
+            ]
+          }
+        },
+        "cooling_season_kwh": [
+          {
+            "field": "cooling_season_kwh",
+            "value": 1080.0,
+            "score": 0.5292,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 3.29,
+            "score": 0.35,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 2.0,
+            "score": 0.3199,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "heating_season_kwh": [],
+        "input_power_w": [
+          {
+            "field": "input_power_w",
+            "value": 1080.0,
+            "score": 0.9056,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3550.0,
+            "score": 0.8188,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2010.0,
+            "score": 0.6989,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.29,
+            "score": 0.58,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "rated_input_power_w": [
+          {
+            "field": "rated_input_power_w",
+            "value": 1080.0,
+            "score": 0.9056,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 3550.0,
+            "score": 0.6188,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2010.0,
+            "score": 0.4989,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 3.29,
+            "score": 0.38,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2.0,
+            "score": 0.3199,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "max_input_power_w": [
+          {
+            "field": "max_input_power_w",
+            "value": 1080.0,
+            "score": 0.6492,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 3550.0,
+            "score": 0.6188,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 2010.0,
+            "score": 0.4989,
+            "label_similarity": 0.3333,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 3.29,
+            "score": 0.38,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 2.0,
+            "score": 0.3199,
+            "label_similarity": 0.3333,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "cooling_capacity_w": [
+          {
+            "field": "cooling_capacity_w",
+            "value": 3550.0,
+            "score": 0.9052,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 1.0,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9804,
+            "source_text": "制冷量（W） 3550",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2010.0,
+            "score": 0.6989,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.982,
+            "source_text": "依据国家标准：GB12021.3-2010",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 1080.0,
+            "score": 0.6692,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 1.0,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9874,
+            "source_text": "输人功率（W） 1080",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 3.29,
+            "score": 0.55,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.5,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "label_similarity": 1.0,
+            "range_score": 0.4,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "eer_or_apf": [
+          {
+            "field": "eer_or_apf",
+            "value": 3.29,
+            "score": 0.8164,
+            "label_similarity": 0.72,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.92,
+            "ocr_conf_score": 0.9992,
+            "source_text": "能效比 3.29",
+            "template_score": 1.0,
+            "method": "template_fixed_stack"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 2.0,
+            "score": 0.6699,
+            "label_similarity": 1.0,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.25,
+            "ocr_conf_score": 0.999,
+            "source_text": "2",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 1.81,
+            "score": 0.5915,
+            "label_similarity": 0.4444,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 1.0,
+            "ocr_conf_score": 0.9701,
+            "source_text": "CHINA ENERGYLABEL",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 4.02,
+            "score": 0.5611,
+            "label_similarity": 0.4444,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9624,
+            "source_text": "生产者名称 KFR-35GW/DY-PA402(D3)",
+            "template_score": 0.0,
+            "method": "label_rule"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.0,
+            "score": 0.5611,
+            "label_similarity": 0.4444,
+            "range_score": 1.0,
+            "unit_score": 0.25,
+            "layout_score": 0.75,
+            "ocr_conf_score": 0.9624,
+            "source_text": "生产者名称 KFR-35GW/DY-PA402(D3)",
+            "template_score": 0.0,
+            "method": "label_rule"
+          }
+        ],
+        "special_number_bindings": {
+          "3.47": [],
+          "750.0": [],
+          "2600.0": []
+        }
+      },
+      "routing_trace": {
+        "selected_algorithm_path": "algorithm2",
+        "selected_power_w": 465.75,
+        "selected_field_source": "ac_curve_dynamic",
+        "selected_power_origin": "direct_from_ocr_field",
+        "selected_formula": "algorithm2: E_day=(Pmax/1000)*t1 + (Prated*0.35/1000)*t2; power_w from exact_energy",
+        "rejected_candidates": [
+          {
+            "field": "input_power_w",
+            "value": 3550.0,
+            "score": 0.8188,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2010.0,
+            "score": 0.6989,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2010.0,
+            "score": 0.6989,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 2.0,
+            "score": 0.6699,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 1080.0,
+            "score": 0.6692,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 3550.0,
+            "score": 0.6188,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 3550.0,
+            "score": 0.6188,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 1.81,
+            "score": 0.5915,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "input_power_w",
+            "value": 3.29,
+            "score": 0.58,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 4.02,
+            "score": 0.5611,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "eer_or_apf",
+            "value": 3.0,
+            "score": 0.5611,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 3.29,
+            "score": 0.55,
+            "reason": "weaker_than_selected"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 1080.0,
+            "score": 0.5292,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "input_power_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "cooling_capacity_w",
+            "value": 2.0,
+            "score": 0.5199,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2010.0,
+            "score": 0.4989,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 2010.0,
+            "score": 0.4989,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 3.29,
+            "score": 0.38,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 3.29,
+            "score": 0.38,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 3.29,
+            "score": 0.35,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "rated_input_power_w",
+            "value": 2.0,
+            "score": 0.3199,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "max_input_power_w",
+            "value": 2.0,
+            "score": 0.3199,
+            "reason": "score_below_min"
+          },
+          {
+            "field": "cooling_season_kwh",
+            "value": 2.0,
+            "score": 0.3199,
+            "reason": "score_below_min"
+          }
+        ],
+        "branch_compare": {
+          "selected_branch": "rectified",
+          "original": {
+            "line_count": 8,
+            "candidate_count": 22,
+            "algorithm_path": "algorithm2"
+          },
+          "rectified": {
+            "line_count": 12,
+            "candidate_count": 28,
+            "algorithm_path": "algorithm2"
+          }
+        }
+      },
+      "billing_trace": {
+        "hours_per_day": 8.0,
+        "days": 30,
+        "rate": 1.5,
+        "monthly_kwh": 111.78,
+        "monthly_yuan": 167.67
+      },
+      "debug_images": {
+        "original_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-31db8fc404\\01_original.png",
+        "roi_cropped_image": null,
+        "rectified_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-31db8fc404\\02_rectified.png",
+        "final_ocr_input_image": "C:\\Users\\IT男高-李啊李z\\Desktop\\电费小程序\\backend\\_cache\\debug\\ocr-31db8fc404\\04_final_ocr_input.png"
+      }
+    }
+  }
+]

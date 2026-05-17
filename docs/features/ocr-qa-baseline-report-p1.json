@@ -1,0 +1,653 @@
+{
+  "run_date": "2026-05-10",
+  "benchmark_id": "P1-005-baseline-rerun",
+  "summary": {
+    "total_samples": 20,
+    "hit_count": 2,
+    "hit_rate": 0.1,
+    "fallback_count": 18,
+    "fallback_rate": 0.9,
+    "avg_latency_ms": 880.04,
+    "p50_latency_ms": 688.46,
+    "p95_latency_ms": 1369.62,
+    "min_latency_ms": 288.41,
+    "max_latency_ms": 3859.33,
+    "failure_type_distribution": {
+      "power not found in OCR text": 18
+    },
+    "result_endpoint_stable_rate": 1.0,
+    "season_fields_pass_count": 0,
+    "season_fields_acceptance_target": 3,
+    "season_fields_acceptance_passed": false,
+    "season_fields_pass_samples": [],
+    "season_missing_reasons_distribution": {
+      "cooling_kwh_missing": 20,
+      "cooling_confidence_missing": 20,
+      "heating_kwh_missing": 20,
+      "heating_confidence_missing": 20,
+      "algorithm1_season_hit_missing": 20
+    }
+  },
+  "rows": [
+    {
+      "index": 1,
+      "file": "sample_01.jpg",
+      "status_code": 200,
+      "latency_ms": 3859.33,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-ded35d0edf",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 2,
+      "file": "sample_02.jpg",
+      "status_code": 200,
+      "latency_ms": 401.19,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-ddfc92da31",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 3,
+      "file": "sample_03.jpg",
+      "status_code": 200,
+      "latency_ms": 906.69,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-04820e89ba",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 4,
+      "file": "sample_04.jpg",
+      "status_code": 200,
+      "latency_ms": 1004.71,
+      "success": true,
+      "fallback_required": false,
+      "source": "w",
+      "confidence": 0.9763,
+      "message": "ok",
+      "request_id": "ocr-1e58440001",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 5,
+      "file": "sample_05.jpg",
+      "status_code": 200,
+      "latency_ms": 288.41,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-268bc4e8c8",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 6,
+      "file": "sample_06.jpg",
+      "status_code": 200,
+      "latency_ms": 713.95,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-6c9127d17e",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 7,
+      "file": "sample_07.jpg",
+      "status_code": 200,
+      "latency_ms": 662.96,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-33b9351df4",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 8,
+      "file": "sample_08.jpg",
+      "status_code": 200,
+      "latency_ms": 439.32,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-8c0790033e",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 9,
+      "file": "sample_09.jpg",
+      "status_code": 200,
+      "latency_ms": 589.14,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-8b802eeaf3",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 10,
+      "file": "sample_10.jpg",
+      "status_code": 200,
+      "latency_ms": 611.85,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-6250a1f502",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 11,
+      "file": "sample_11.jpg",
+      "status_code": 200,
+      "latency_ms": 1369.62,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-94d3072805",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 12,
+      "file": "sample_12.jpg",
+      "status_code": 200,
+      "latency_ms": 467.3,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-8bd2f35a96",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 13,
+      "file": "sample_13.jpg",
+      "status_code": 200,
+      "latency_ms": 1261.05,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-3ad337d9ba",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 14,
+      "file": "sample_14.jpg",
+      "status_code": 200,
+      "latency_ms": 984.86,
+      "success": true,
+      "fallback_required": false,
+      "source": "w",
+      "confidence": 0.9728,
+      "message": "ok",
+      "request_id": "ocr-e130760c9c",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 15,
+      "file": "sample_15.jpg",
+      "status_code": 200,
+      "latency_ms": 491.11,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-1fe099f294",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 16,
+      "file": "sample_16.jpg",
+      "status_code": 200,
+      "latency_ms": 1033.34,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-b58567b315",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 17,
+      "file": "sample_17.jpg",
+      "status_code": 200,
+      "latency_ms": 752.68,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-b9a5ece757",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 18,
+      "file": "sample_18.jpg",
+      "status_code": 200,
+      "latency_ms": 421.59,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-166d6ead35",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 19,
+      "file": "sample_19.jpg",
+      "status_code": 200,
+      "latency_ms": 863.42,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-983b11d71b",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    },
+    {
+      "index": 20,
+      "file": "sample_20.jpg",
+      "status_code": 200,
+      "latency_ms": 478.31,
+      "success": false,
+      "fallback_required": true,
+      "source": null,
+      "confidence": null,
+      "message": "power not found in OCR text",
+      "request_id": "ocr-40b82dab36",
+      "result_endpoint_ok": true,
+      "cooling_kwh": null,
+      "heating_kwh": null,
+      "cooling_confidence": null,
+      "heating_confidence": null,
+      "season_fields_pass": false,
+      "qa_flags": {
+        "ac_season_cooling_present": false,
+        "ac_season_heating_present": false,
+        "ac_season_fields_complete": false,
+        "ac_season_algorithm1_ready": false
+      },
+      "season_missing_reasons": [
+        "cooling_kwh_missing",
+        "cooling_confidence_missing",
+        "heating_kwh_missing",
+        "heating_confidence_missing",
+        "algorithm1_season_hit_missing"
+      ]
+    }
+  ]
+}

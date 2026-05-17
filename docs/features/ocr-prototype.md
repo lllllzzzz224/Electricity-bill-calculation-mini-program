@@ -64,3 +64,30 @@
 `.\backend\.venv\Scripts\python -m pytest backend\tests -q`
 - Result:
 `7 passed`
+
+## P1-006 API Contract Hardening (2026-05-11)
+- Target:
+stabilize API contract, input validation and error codes for frontend integration.
+- Endpoint scope:
+1. `POST /api/v1/prototype/estimate`
+2. `POST /api/v1/billing/simple`
+3. `GET /api/v1/prototype/result/{request_id}`
+4. `GET /api/v1/health`
+- Stable response:
+`EstimateResponse` includes `error_code` and keeps core fields:
+`success/request_id/device_type/detected_device_type/power_w/source/confidence/match_text/energy/bill/algorithm_path/field_candidates/observability/fallback_required/needs_user_input/device_mismatch_warning/message`.
+- Input validation:
+1. `hours_per_day` in `(0, 24]`
+2. `days` in `[1, 31]`
+3. `landlord_rate_yuan_per_kwh` in `(0, 10]`
+4. `cycles` must be `>0` when provided
+5. `usage_mode` in `hours/cycles/always_on`
+6. `usage_mode=cycles` requires `cycles`
+7. `device_type` must be in supported set
+8. image must be non-empty and `<= MAX_IMAGE_BYTES`
+- Error codes:
+`INVALID_IMAGE`, `IMAGE_TOO_LARGE`, `INVALID_DEVICE_TYPE`, `INVALID_USAGE_INPUT`, `OCR_RUNTIME_ERROR`, `POWER_NOT_FOUND`, `NEEDS_USER_INPUT`, `DEVICE_MISMATCH`.
+- Observability minimum fields:
+`request_id`, `selected_device_type`, `effective_device_type`, `detected_device_type`, `elapsed_ms`, `used_branch`, `candidate_count`, `algorithm_path`, `fallback_reason`.
+- Acceptance:
+`.\backend\.venv\Scripts\python -m pytest backend\tests -q` -> `7 passed`

@@ -3,12 +3,25 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        PADDLE_VERSION: "${PADDLE_VERSION:-3.1.1}"
+        PADDLE_INSTALL_SOURCE: "${PADDLE_INSTALL_SOURCE:-}"
     container_name: electricity-ocr-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8790 --workers 1
     ports:
-      - "8787:8787"
+      - "${BACKEND_PORT:-8790}:8790"
     environment:
-      OCR_CONF_THRESHOLD: "0.70"
+      OCR_CONF_THRESHOLD: "${OCR_CONF_THRESHOLD:-0.70}"
+      OCR_MAX_CONCURRENCY: "${OCR_MAX_CONCURRENCY:-1}"
+      OCR_IR_OPTIM: "${OCR_IR_OPTIM:-0}"
+      OCR_ENABLE_MKLDNN: "${OCR_ENABLE_MKLDNN:-0}"
+      OCR_CPU_THREADS: "${OCR_CPU_THREADS:-1}"
+      MAX_IMAGE_BYTES: "${MAX_IMAGE_BYTES:-6291456}"
+      MAX_RESULT_STORE: "${MAX_RESULT_STORE:-300}"
+      DEEP_HEALTH_TIMEOUT_SECONDS: "${DEEP_HEALTH_TIMEOUT_SECONDS:-60}"
+      OCR_MOCK_TEXT: "${OCR_MOCK_TEXT:-}"
+    volumes:
+      - ./backend/_cache:/app/_cache
     restart: unless-stopped
     mem_limit: 1500m
     cpus: 1.5
-

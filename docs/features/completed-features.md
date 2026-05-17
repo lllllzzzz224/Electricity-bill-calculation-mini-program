@@ -1,81 +1,90 @@
-# 已完成功能清单（截至 2026-05-11）
+# 已完成功能汇总（截至 2026-05-11）
 
-## 1. 后端主链路（MVP）
-- 已打通 `上传图片 -> OCR -> 字段提取/路由 -> 电费估算 -> 结果返回`。
-- 已提供接口：
+## 1) MVP 主链路已跑通
+- 上传图片 -> OCR -> 字段提取/语义路由 -> 电费计算 -> 结果返回。
+- 可用接口：
 1. `GET /api/v1/health`
 2. `POST /api/v1/prototype/estimate`
 3. `POST /api/v1/billing/simple`
-- 已支持 `result/{request_id}` 查询并保留可观测信息。
+4. `GET /api/v1/prototype/result/{request_id}`
 
-## 2. OCR 与预处理能力
-- 保持单引擎：`PaddleOCR-slim`（未引入 EasyOCR/PyTorch 双模型常驻）。
-- 已集成 OpenCV 预处理：
-1. 蓝框定位裁剪
-2. 透视矫正（含异常熔断）
-3. 小标签场景增强流程
-- 已支持 OCR 文本行结构化输出（含置信度与坐标信息）。
+## 2) OCR 与预处理（轻量架构）
+- 保持单引擎：`PaddleOCR-slim`。
+- 未引入 EasyOCR/PyTorch/双模型常驻。
+- 保留 OpenCV 预处理能力：
+1. 蓝框定位与裁剪
+2. 透视矫正（含熔断）
+3. 小标签增强分支
+- 约束保持：单请求单次 OCR 推理，不做 camera 专属二次 OCR。
 
-## 3. 空调识别与算法（已稳定）
-- 空调算法路径已实现并可路由：
-1. `algorithm1`：`cooling_season_kwh / 1136`
-2. `algorithm2`：动态曲线（`Pmax` 与 `Prated*0.35`）
-- 字段兜底已实现：当缺 `Pmax` 时可回退到输入功率路径。
-- 空调字段提取已支持：
-1. `cooling_season_kwh`
-2. `heating_season_kwh`
-3. `input_power_w / rated_input_power_w / max_input_power_w`
-4. `eer_or_apf`
-- 空调模块本体已冻结，当前版本不再调整空调核心算法逻辑。
-
-## 4. 多设备语义路由（P1-008 已完成）
-- 已完成 `device_modules` 模块化拆分：
+## 3) 多设备 OCR 语义路由（P1-008）
+- 已完成模块化目录：`backend/app/device_modules/`
 1. `air_conditioner.py`
 2. `refrigerator.py`
 3. `washing_machine.py`
 4. `water_heater.py`
 5. `generic_power.py`
-- 已实现统一模块接口：
-1. `build_candidates(lines, context)`
-2. `route_algorithm(best, usage)`
-- 已实现设备检测与错配处理：
-1. 返回 `detected_device_type`
-2. 冲突时返回 `device_mismatch_warning`
-3. 可按检测结果自动切换有效算法模块
+- `main.py` 已按 `device_type` 路由模块，不再固定空调路径。
+- 支持 `detected_device_type` 与 `device_mismatch_warning`，用于设备错配告警与可观测。
 
-## 5. 非空调设备估算能力
-- 冰箱：`daily_kwh_24h * days`
-- 洗衣机：`kwh_per_cycle * cycles`（缺少 `cycles` 返回 `needs_user_input`）
-- 电热水器：按额定功率进行负载区间估算（0.85~1.0）
-- 通用功率设备（吹风机/厨房电热/自定义）：
-1. 支持 `W` / `kW` / `V*A`
-2. 按 `power * hours * days * load_factor` 估算
+## 4) 各设备算法现状
+- 空调（保持稳定，不做本轮算法重构）：
+1. 优先算法1：`cooling_season_kwh / 1136`
+2. 降级算法2：动态曲线（`Pmax` 与 `Prated*0.35`）
+- 冰箱：
+1. 识别 `daily_kwh_24h`
+2. 计算 `total_kwh = daily_kwh_24h * days`
+3. 已去掉误导性的“等效功率”展示输出（`power_w=None`）
+- 洗衣机：
+1. 识别 `kwh_per_cycle`
+2. 计算 `total_kwh = kwh_per_cycle * cycles`
+3. 缺 `cycles` 返回 `needs_user_input`
+- 电热水器：按额定功率与负载区间估算（MVP）
+- 通用功率设备：支持 `W` / `kW` / `V*A`
 
-## 6. 接口契约扩展（已落地）
-- `estimate` 新增可选请求参数：
-1. `cycles`
-2. `usage_mode`
-- `EstimateResponse` 已新增关键字段：
-1. `device_type`
-2. `detected_device_type`
-3. `algorithm_path`
-4. `energy`
-5. `needs_user_input`
-6. `device_mismatch_warning`
+## 5) P1-006 接口契约硬化
+- `EstimateResponse` 已稳定返回关键字段：
+`success/request_id/device_type/detected_device_type/power_w/source/confidence/match_text/energy/bill/algorithm_path/field_candidates/observability/fallback_required/needs_user_input/device_mismatch_warning/error_code/message`
+- 输入校验已落地：
+1. `hours_per_day` 在 `(0,24]`
+2. `days` 在 `[1,31]`
+3. `landlord_rate_yuan_per_kwh` 在 `(0,10]`
+4. `usage_mode` 在 `hours/cycles/always_on`
+5. `device_type` 必须在支持集合内
+6. 图片非空且不超过 `MAX_IMAGE_BYTES`
 
-## 7. 测试与回归
-- 已新增 mock OCR 自动化测试：
-`backend/tests/test_device_routing.py`
-- 覆盖场景：
-1. 空调 algorithm1
-2. 冰箱日耗电
-3. 洗衣机（含缺 cycles 提示）
-4. 电热水器
-5. 通用功率识别
-6. 设备错配告警
-- 当前该测试集已通过：`7 passed`。
+## 6) cycles 表单兼容修复（已完成）
+- `cycles` 从 `Optional[int]` 改为字符串接收并手动规范化。
+- 兼容：
+1. `cycles` 缺失 -> `None`
+2. `cycles=""` -> `None`
+- 洗衣机在 `cycles` 缺失时不再 422，返回 `needs_user_input`。
+- 仅当 `cycles` 存在但不是正整数时返回 `INVALID_USAGE_INPUT`。
 
-## 8. 当前结论
-- 基本功能已实现并可运行。
-- 空调识别链路未被多设备改造破坏，回归结果可接受。
-- 后续重点应转向样本质量与规则精修，而不是增加重型模型。
+## 7) P1-009B Camera Capture Contract（后端配合）
+- `POST /api/v1/prototype/estimate` 新增可选表单字段：
+1. `image_source`（`file|camera`，默认 `file`）
+2. `capture_width`
+3. `capture_height`
+4. `capture_mime`
+5. `capture_size_bytes`
+- 行为：
+1. `image` 仍必填
+2. `image_source=camera` 只记录观测，不改 OCR 路由
+3. `capture_size_bytes` 缺失不失败，记 warning
+4. `capture_mime` 非 `image/jpeg|image/png|image/webp` 返回 `INVALID_IMAGE`
+5. 图片空内容返回 `INVALID_IMAGE`
+6. decode 失败返回 `IMAGE_DECODE_FAILED`
+7. 小尺寸（<200）仅 warning，不强失败
+8. 持续遵守 `MAX_IMAGE_BYTES`
+- `observability` 已新增：
+`image_source/upload_filename/upload_content_type/upload_size_bytes/capture_width/capture_height/capture_mime/capture_size_bytes/image_decode_success/image_decode_shape/upload_warnings`
+
+## 8) 当前测试状态
+- 后端 pytest：
+`.\backend\.venv\Scripts\python -m pytest backend\tests -q`
+- 最新结果：`18 passed`
+
+## 9) 结论
+- 目前“基础可用功能”已实现并稳定可跑。
+- 后续重点应放在样本质量、前端交互细化与线上部署验收，不需要破坏当前轻量单引擎架构。
