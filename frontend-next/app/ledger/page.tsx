@@ -2,23 +2,15 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AgentInsightCards } from "@/components/AgentInsightCards";
 import { DeviceCard } from "@/components/DeviceCard";
 import { SummaryPanel } from "@/components/SummaryPanel";
-import {
-  clearLedgerDevices,
-  deleteLedgerDevice,
-  getAgentInsights,
-  getLedgerDevices
-} from "@/lib/api";
-import type { AgentInsightsOutput, LedgerListResponse } from "@/types/api";
+import { clearLedgerDevices, deleteLedgerDevice, getLedgerDevices } from "@/lib/api";
+import { formatYuan, ledgerDeviceLabel } from "@/lib/display";
+import type { LedgerListResponse } from "@/types/api";
 
 export default function LedgerPage() {
   const [data, setData] = useState<LedgerListResponse | null>(null);
   const [err, setErr] = useState("");
-  const [insight, setInsight] = useState<AgentInsightsOutput | null>(null);
-  const [insightErr, setInsightErr] = useState("");
-  const [insightLoading, setInsightLoading] = useState(false);
 
   async function loadAll() {
     setErr("");
@@ -31,46 +23,17 @@ export default function LedgerPage() {
   }
 
   useEffect(() => {
-    loadAll();
+    void loadAll();
   }, []);
 
-  useEffect(() => {
-    if (!data) return;
-    if (data.devices.length === 0) {
-      setInsight(null);
-      setInsightErr("");
-      setInsightLoading(false);
-      return;
-    }
-    setInsightLoading(true);
-    setInsightErr("");
-    const payload = {
-      ledger_summary: {
-        total_monthly_yuan: data.summary.total_monthly_yuan,
-        total_monthly_kwh: data.summary.total_monthly_kwh,
-        device_count: data.summary.device_count,
-        max_devices: data.summary.max_devices,
-        highest_cost_device_id: data.summary.highest_cost_device_id || null,
-        highest_cost_ratio: data.summary.highest_cost_ratio || 0
-      },
-      devices: data.devices,
-      rule_insights: [`ledger_device_count: ${data.summary.device_count}/${data.summary.max_devices}`],
-      tenant_context: { page: "nextjs_ledger_dashboard" }
-    };
-    getAgentInsights(payload)
-      .then(setInsight)
-      .catch((e) => setInsightErr(e instanceof Error ? e.message : "洞察加载失败"))
-      .finally(() => setInsightLoading(false));
-  }, [data]);
-
-  const highestCostDeviceName = useMemo(() => {
-    if (!data?.summary.highest_cost_device_id) return "-";
-    const hit = data.devices.find((x) => x.id === data.summary.highest_cost_device_id);
-    return hit ? `${hit.name}（¥ ${Number(hit.monthly_yuan || 0).toFixed(2)}）` : "-";
+  const highestCost = useMemo(() => {
+    if (!data?.devices.length) return "暂无设备";
+    const top = [...data.devices].sort((a, b) => Number(b.monthly_yuan || 0) - Number(a.monthly_yuan || 0))[0];
+    return `${ledgerDeviceLabel(top)} · ${formatYuan(top.monthly_yuan)}/月`;
   }, [data]);
 
   async function onDelete(deviceId: string) {
-    if (!confirm("确认删除该设备？")) return;
+    if (!confirm("确定要删除这台设备吗？")) return;
     try {
       await deleteLedgerDevice(deviceId);
       await loadAll();
@@ -80,7 +43,7 @@ export default function LedgerPage() {
   }
 
   async function onClear() {
-    if (!confirm("确认清空账本？")) return;
+    if (!confirm("确定要清空账本吗？")) return;
     try {
       await clearLedgerDevices();
       await loadAll();
@@ -91,38 +54,52 @@ export default function LedgerPage() {
 
   return (
     <div>
-      <h1>账本仪表盘</h1>
+      <section className="card">
+        <div className="actions" style={{ justifyContent: "space-between", alignItems: "center" }}>
+          <h1 style={{ margin: 0 }}>我的账本</h1>
+          <div className="wattson-avatar">W</div>
+        </div>
+        <p className="muted">Wattson 观察：当前最高月费用设备是 {highestCost}</p>
+      </section>
+
       <div className="actions" style={{ marginBottom: 12 }}>
-        <Link href="/" className="btn btn-lite">首页</Link>
-        <Link href="/upload" className="btn btn-main">添加电器</Link>
-        <button className="btn btn-danger" type="button" onClick={onClear}>清空账本</button>
+        <Link href="/upload" className="btn btn-main">
+          添加设备
+        </Link>
+        <Link href="/ask" className="btn btn-lite">
+          去问侦探
+        </Link>
+        <button className="btn btn-danger" type="button" onClick={() => void onClear()}>
+          清空账本
+        </button>
       </div>
+
       {err ? <p className="err">{err}</p> : null}
+
       {data ? (
         <>
           <SummaryPanel summary={data.summary} />
-          <div className="card">
-            <p>最贵设备: {highestCostDeviceName}</p>
-            <p>risk_level: {data.devices.some((x) => x.risk_level === "high") ? "high" : data.devices.some((x) => x.risk_level === "medium") ? "medium" : data.devices.length ? "low/unknown" : "unknown"}</p>
-            <p className="muted">最多支持 {data.summary.max_devices} 个设备（以后端返回为准）。</p>
-          </div>
           {data.devices.length === 0 ? (
             <div className="card">
               <h3>账本为空</h3>
-              <p className="muted">先添加一个电器。</p>
-              <Link href="/upload" className="btn btn-main">去上传页</Link>
+              <p className="muted">先添加一台设备，我就能开始帮你排查电费。</p>
+              <Link href="/upload" className="btn btn-main">
+                去添加
+              </Link>
             </div>
           ) : (
             <div className="card">
               <h3>设备列表</h3>
               <div className="grid grid-2">
-                {data.devices.map((item) => (
-                  <DeviceCard key={item.id} item={item} onDelete={onDelete} />
-                ))}
+                {data.devices
+                  .slice()
+                  .sort((a, b) => Number(b.monthly_yuan || 0) - Number(a.monthly_yuan || 0))
+                  .map((item) => (
+                    <DeviceCard key={item.id} item={item} onDelete={(id) => void onDelete(id)} />
+                  ))}
               </div>
             </div>
           )}
-          <AgentInsightCards data={insight} loading={insightLoading} error={insightErr} />
         </>
       ) : (
         <div className="card">加载中...</div>

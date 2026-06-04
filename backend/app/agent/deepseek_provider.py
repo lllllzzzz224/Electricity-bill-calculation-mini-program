@@ -27,8 +27,15 @@ class DeepseekProvider(AgentProvider):
         body = {
             "model": self.model,
             "temperature": ctx.temperature,
+            "response_format": {"type": "json_object"},
             "messages": [
-                {"role": "system", "content": "You are an electricity diagnostic advisor. Output JSON only."},
+                {
+                    "role": "system",
+                    "content": (
+                        "You are Wattson, an electricity detective assistant for renters. "
+                        "Output valid JSON only. Do not recalculate bills or kWh."
+                    ),
+                },
                 {"role": "user", "content": prompt},
             ],
         }
@@ -65,6 +72,17 @@ def _extract_content(raw: str) -> str:
         content = message.get("content")
         if not isinstance(content, str):
             raise ValueError("content missing")
-        return content
+        return _strip_json_fence(content)
     except Exception as exc:
         raise ProviderCallError(f"deepseek response parse error: {exc}") from exc
+
+
+def _strip_json_fence(content: str) -> str:
+    text = content.strip()
+    if text.startswith("```json"):
+        text = text[len("```json") :].strip()
+    elif text.startswith("```"):
+        text = text[len("```") :].strip()
+    if text.endswith("```"):
+        text = text[:-3].strip()
+    return text

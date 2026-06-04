@@ -77,6 +77,23 @@ def _estimate(client: TestClient, image_bytes: bytes = b"mock", **data):
     )
 
 
+def _assert_timing_ms(observability: dict) -> None:
+    timing = observability.get("timing_ms")
+    assert isinstance(timing, dict)
+    for key in [
+        "request_read_ms",
+        "upload_ms",
+        "preprocess_ms",
+        "ocr_ms",
+        "parse_ms",
+        "billing_ms",
+        "total_ms",
+    ]:
+        assert key in timing
+        assert isinstance(timing[key], (int, float))
+        assert timing[key] >= 0
+
+
 def test_health_startup_only_mode(client: TestClient) -> None:
     res = client.get("/api/v1/health")
     body = res.json()
@@ -129,6 +146,12 @@ def test_washing_machine_needs_cycles_input(client: TestClient, monkeypatch: pyt
     assert body["algorithm_path"] == "washing_kwh_per_cycle"
     assert body["error_code"] == "NEEDS_USER_INPUT"
     assert body["needs_user_input"]["field"] == "cycles"
+    assert body["diagnosis_mode"] == "needs_user_input"
+    assert "manual_cycles" in body["recommended_next_input"]
+    assert body["result_state"] == "needs_user_input"
+    assert body["save_allowed"] is False
+    assert body["next_input_codes"] == body["recommended_next_input"]
+    assert "请补充本月使用次数" in body["next_input_labels"]
 
 
 def test_non_washing_empty_cycles_treated_as_none(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -144,6 +167,10 @@ def test_non_washing_empty_cycles_treated_as_none(client: TestClient, monkeypatc
     assert body["success"] is True
     assert body["error_code"] is None
     assert body["algorithm_path"] == "fridge_daily_kwh_24h"
+    assert body["result_state"] == "usable"
+    assert body["save_allowed"] is True
+    assert body["user_status_title"] == "结果可用"
+    _assert_timing_ms(body["observability"])
 
 
 def test_washing_machine_empty_cycles_with_cycles_mode_returns_needs_user_input(
@@ -225,6 +252,8 @@ def test_device_mismatch_warning(client: TestClient, monkeypatch: pytest.MonkeyP
     assert body["device_mismatch_warning"] is not None
     assert body["error_code"] == "DEVICE_MISMATCH"
     assert body["algorithm_path"] == "algorithm1"
+    assert body["diagnosis_mode"] == "needs_review"
+    assert "confirm_device_type" in body["recommended_next_input"]
 
 
 def test_refrigerator_not_affected_by_hours(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -242,6 +271,45 @@ def test_refrigerator_not_affected_by_hours(client: TestClient, monkeypatch: pyt
     assert b2["success"] is True
     assert b1["algorithm_path"] == b2["algorithm_path"] == "fridge_daily_kwh_24h"
     assert b1["energy"]["default_kwh"] == b2["energy"]["default_kwh"] == 17.4
+    _assert_timing_ms(b1["observability"])
+    _assert_timing_ms(b2["observability"])
+
+
+def test_refrigerator_failure_has_timing_ms(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    lines = [
+        _line("中国能效标识", 0, 0.99),
+        _line("冷藏室容积(升) 376", 1, 0.96),
+        _line("冷冻室容积(升) 205", 2, 0.96),
+        _line("GB12021.2-2015", 3, 0.96),
+    ]
+    _mock_ocr_pipeline(monkeypatch, lines)
+    res = _estimate(client, device_type="REFRIGERATOR")
+    body = res.json()
+    assert res.status_code == 200
+    assert body["success"] is False
+    assert body["fallback_required"] is True
+    assert body["result_state"] == "fallback_required"
+    assert body["save_allowed"] is False
+    _assert_timing_ms(body["observability"])
+
+
+def test_low_confidence_sample_returns_needs_review_mode(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    lines = [
+        _line("\u4e2d\u56fd\u80fd\u6548\u6807\u8bc6", 0, 0.95),
+        _line("\u7efc\u5408\u8017\u7535\u91cf(\u5343\u74e6\u65f6/24\u5c0f\u65f6) 1.08", 1, 0.20),
+        _line("GB12021.2-2015", 2, 0.95),
+    ]
+    _mock_ocr_pipeline(monkeypatch, lines)
+    res = _estimate(client, device_type="REFRIGERATOR", days=30)
+    body = res.json()
+    assert res.status_code == 200
+    assert body["success"] is True
+    assert body["fallback_required"] is True
+    assert body["diagnosis_mode"] == "needs_review"
+    assert "retake_photo" in body["recommended_next_input"]
+    assert body["result_state"] == "usable_with_review"
+    assert body["save_allowed"] is True
+    assert "建议补拍一张更清晰的铭牌照片" in body["next_input_labels"]
 
 
 def test_air_conditioner_algorithm_not_regressed(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -260,6 +328,8 @@ def test_air_conditioner_algorithm_not_regressed(client: TestClient, monkeypatch
     assert body["source"] == "season_kwh_1136"
     assert body["detected_device_type"] == "AIR_CONDITIONER_INVERTER"
     assert body["error_code"] is None
+    assert body["diagnosis_mode"] == "confident"
+    _assert_timing_ms(body["observability"])
 
 
 def test_ac_algorithm2_191158_rejects_2600_as_input(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -361,3 +431,32 @@ def test_ac_algorithm2_no_fallback_returns_needs_user_input(client: TestClient, 
     assert body["error_code"] == "NEEDS_USER_INPUT"
     assert body["needs_user_input"]["field"] == "power_w"
     assert "input_fallback_missing" in body["observability"].get("input_binding_risk_flags", [])
+    assert body["diagnosis_mode"] == "needs_user_input"
+    assert "manual_power" in body["recommended_next_input"]
+
+
+def test_result_fetch_contains_diagnosis_support_fields(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    lines = [
+        _line("\u4e2d\u56fd\u80fd\u6548\u6807\u8bc6", 0, 0.99),
+        _line("\u7efc\u5408\u8017\u7535\u91cf(\u5343\u74e6\u65f6/24\u5c0f\u65f6) 1.08", 1, 0.96),
+        _line("GB12021.2-2015", 2, 0.96),
+    ]
+    _mock_ocr_pipeline(monkeypatch, lines)
+    res = _estimate(client, device_type="REFRIGERATOR")
+    body = res.json()
+    assert body["success"] is True
+    request_id = body["request_id"]
+
+    fetch = client.get(f"/api/v1/prototype/result/{request_id}")
+    fetch_body = fetch.json()
+    assert fetch.status_code == 200
+    assert fetch_body["success"] is True
+    data = fetch_body["data"]
+    assert data["diagnosis_mode"] in {"confident", "needs_review", "needs_user_input", "fallback"}
+    assert isinstance(data["review_reasons"], list)
+    assert isinstance(data["recommended_next_input"], list)
+    assert isinstance(data["user_visible_warnings"], list)
+    assert data["result_state"] in {"usable", "usable_with_review", "needs_user_input", "fallback_required", "failed"}
+    assert isinstance(data["save_allowed"], bool)
+    assert isinstance(data["next_input_codes"], list)
+    assert isinstance(data["next_input_labels"], list)

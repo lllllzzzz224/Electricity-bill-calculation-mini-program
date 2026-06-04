@@ -11,14 +11,14 @@ export function SummaryPanel({ summary }: { summary: LedgerSummary }) {
         </div>
         <div className="card">
           <div className="muted">总月耗电</div>
-          <div><b>{summary.total_monthly_kwh.toFixed(3)} kWh</b></div>
+          <div><b>{summary.total_monthly_kwh.toFixed(2)} kWh</b></div>
         </div>
         <div className="card">
           <div className="muted">设备数量</div>
           <div><b>{summary.device_count}/{summary.max_devices}</b></div>
         </div>
         <div className="card">
-          <div className="muted">低置信度项</div>
+          <div className="muted">需要复核</div>
           <div><b>{summary.has_low_confidence_items ? "有" : "无"}</b></div>
         </div>
       </div>

@@ -1,16 +1,20 @@
 import "./globals.css";
 import type { Metadata } from "next";
+import { AppBottomNav } from "@/components/AppBottomNav";
 
 export const metadata: Metadata = {
-  title: "Electricity Dashboard",
-  description: "Next.js dashboard shell for FastAPI electricity app"
+  title: "电费侦探 Wattson",
+  description: "拍铭牌识别功率，分析账本异常，给出租房电费建议"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
       <body>
-        <main className="container">{children}</main>
+        <div className="app-shell">
+          <main className="app-content">{children}</main>
+          <AppBottomNav />
+        </div>
       </body>
     </html>
   );

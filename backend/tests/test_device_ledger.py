@@ -25,6 +25,11 @@ def _seed_estimate_result(request_id: str, *, monthly_yuan: float, monthly_kwh: 
         "energy": {"min_kwh": monthly_kwh * 0.8, "default_kwh": monthly_kwh, "max_kwh": monthly_kwh * 1.2},
         "bill": {"min_yuan": monthly_yuan * 0.8, "default_yuan": monthly_yuan, "max_yuan": monthly_yuan * 1.2},
         "device_mismatch_warning": None,
+        "diagnosis_mode": "confident",
+        "user_visible_status": "识别结果可用于初步估算",
+        "review_reasons": [],
+        "recommended_next_input": [],
+        "user_visible_warnings": ["当前识别结果可直接用于本月估算。"],
         "observability": {},
     }
 
@@ -104,6 +109,22 @@ def test_risk_level_rule(client: TestClient) -> None:
     assert res.status_code == 200
     item = res.json()["item"]
     assert item["risk_level"] == "high"
+
+
+def test_ledger_keeps_diagnosis_support_fields(client: TestClient) -> None:
+    _seed_estimate_result("ocr-diag", monthly_yuan=88.0, monthly_kwh=55.0, confidence=0.66)
+    main.RESULT_STORE["ocr-diag"]["diagnosis_mode"] = "needs_review"
+    main.RESULT_STORE["ocr-diag"]["user_visible_status"] = "这次铭牌识别不够稳定，建议复核"
+    main.RESULT_STORE["ocr-diag"]["review_reasons"] = ["铭牌文字识别不够清晰", "输入功率字段可能识别不准"]
+    main.RESULT_STORE["ocr-diag"]["recommended_next_input"] = ["retake_photo", "manual_power"]
+    main.RESULT_STORE["ocr-diag"]["user_visible_warnings"] = ["关键字段置信度偏低，建议补拍后复核。"]
+    res = client.post("/api/v1/ledger/devices", json={"estimate_result": {"request_id": "ocr-diag"}})
+    body = res.json()
+    assert res.status_code == 200
+    item = body["item"]
+    assert item["diagnosis_mode"] == "needs_review"
+    assert "manual_power" in item["recommended_next_input"]
+    assert item["review_reasons"]
 
 
 def test_missing_request_id_returns_source_not_found(client: TestClient) -> None:

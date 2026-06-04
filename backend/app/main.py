@@ -10,7 +10,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 from time import perf_counter
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Literal, Optional, Tuple
 
 import cv2
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from .agent import AgentInsightsOutput, AgentInsightsRequest, AgentService
+from .agent import AgentAskRequest, AgentAskResponse, AgentAskService, AgentInsightsOutput, AgentInsightsRequest, AgentService
 from .billing import estimate_simple_bill, validate_manual_power_range
 from .device_modules import SUPPORTED_DEVICE_TYPES, detect_device_type, get_device_module, resolve_device_routing
 from .device_modules.base import FieldCandidate, NeedsUserInput, UsageContext
@@ -37,7 +37,7 @@ from .ledger import (
 from .ocr import CONF_THRESHOLD, run_ocr
 from .ocr_runtime_diag import collect_runtime_diagnostics
 from .preprocess import RoiBox, choose_ocr_branch, decode_image_bytes, preprocess_image, preprocess_small_label_image
-from .rag import RagAdviceRequest, RagAdviceResponse, RagAdviceService
+from .rag import QaAskRequest, QaAskResponse, QaService, RagAdviceRequest, RagAdviceResponse, RagAdviceService
 
 app = FastAPI(title="Electricity Bill Prototype API", version="0.2.0")
 app.add_middleware(
@@ -86,6 +86,17 @@ class EstimateResponse(BaseModel):
     observability: Optional[Dict[str, object]] = None
     needs_user_input: Optional[NeedsUserInputModel] = None
     device_mismatch_warning: Optional[str] = None
+    diagnosis_mode: Optional[str] = None
+    user_visible_status: Optional[str] = None
+    review_reasons: Optional[List[str]] = None
+    recommended_next_input: Optional[List[str]] = None
+    user_visible_warnings: Optional[List[str]] = None
+    result_state: Optional[str] = None
+    save_allowed: bool = False
+    user_status_title: Optional[str] = None
+    user_status_message: Optional[str] = None
+    next_input_codes: Optional[List[str]] = None
+    next_input_labels: Optional[List[str]] = None
     debug_trace: Optional[Dict[str, object]] = None
     error_code: Optional[str] = None
     fallback_required: bool = False
@@ -162,6 +173,26 @@ ERROR_NEEDS_USER_INPUT = "NEEDS_USER_INPUT"
 ERROR_DEVICE_MISMATCH = "DEVICE_MISMATCH"
 ERROR_IMAGE_DECODE_FAILED = "IMAGE_DECODE_FAILED"
 ALLOWED_CAPTURE_MIME = {"image/jpeg", "image/png", "image/webp"}
+DIAGNOSIS_MODES = {"confident", "needs_review", "needs_user_input", "fallback"}
+NEXT_INPUT_ACTIONS = {
+    "retake_photo",
+    "manual_power",
+    "manual_cycles",
+    "confirm_device_type",
+    "confirm_usage_hours",
+}
+NEXT_INPUT_LABELS: Dict[str, str] = {
+    "retake_photo": "建议补拍一张更清晰的铭牌照片",
+    "manual_power": "请手动补充设备功率（W）",
+    "manual_cycles": "请补充本月使用次数",
+    "confirm_device_type": "请确认设备类型后重试",
+    "confirm_usage_hours": "请确认每天使用时长和计费天数",
+}
+RESULT_STATE_USABLE = "usable"
+RESULT_STATE_USABLE_WITH_REVIEW = "usable_with_review"
+RESULT_STATE_NEEDS_USER_INPUT = "needs_user_input"
+RESULT_STATE_FALLBACK_REQUIRED = "fallback_required"
+RESULT_STATE_FAILED = "failed"
 LEDGER_ERROR_STATUS = {
     ERROR_LEDGER_LIMIT_EXCEEDED: 409,
     ERROR_LEDGER_ITEM_NOT_FOUND: 404,
@@ -186,6 +217,230 @@ def _rag_service() -> RagAdviceService:
     return RagAdviceService()
 
 
+def _qa_service() -> QaService:
+    return QaService()
+
+
+def _agent_ask_service() -> AgentAskService:
+    return AgentAskService()
+
+
+def _append_unique(items: List[str], value: Optional[str]) -> None:
+    if value is None:
+        return
+    cleaned = str(value).strip()
+    if cleaned and cleaned not in items:
+        items.append(cleaned)
+
+
+def _build_status_contract(
+    *,
+    success: bool,
+    fallback_required: bool,
+    diagnosis_mode: Optional[str],
+    needs_user_input: Optional[NeedsUserInput],
+    recommended_next_input: List[str],
+    user_visible_status: Optional[str],
+    user_visible_warnings: List[str],
+    message: Optional[str],
+    has_estimate_values: bool,
+) -> Dict[str, object]:
+    codes = [x for x in recommended_next_input if x in NEXT_INPUT_ACTIONS]
+    labels = [NEXT_INPUT_LABELS.get(code, code) for code in codes]
+    mode = diagnosis_mode or "confident"
+
+    if not success:
+        if mode == "needs_user_input" or needs_user_input is not None:
+            result_state = RESULT_STATE_NEEDS_USER_INPUT
+            title = "缺少关键信息"
+            msg = (needs_user_input.message if needs_user_input is not None else None) or user_visible_status or message
+        elif fallback_required:
+            result_state = RESULT_STATE_FALLBACK_REQUIRED
+            title = "识别未完成"
+            msg = user_visible_status or message or "这次铭牌识别不够稳定，建议重新拍摄后再试。"
+        else:
+            result_state = RESULT_STATE_FAILED
+            title = "暂时无法识别"
+            msg = user_visible_status or message or "本次识别失败，请稍后重试。"
+    else:
+        if has_estimate_values:
+            if mode == "confident" and not fallback_required and needs_user_input is None:
+                result_state = RESULT_STATE_USABLE
+                title = "结果可用"
+                msg = user_visible_status or "识别结果可用于初步估算。"
+            else:
+                result_state = RESULT_STATE_USABLE_WITH_REVIEW
+                title = "结果可用，建议核对"
+                msg = user_visible_status or "已估算出电费，但建议核对铭牌关键参数后再确认。"
+        elif mode == "needs_user_input" or needs_user_input is not None:
+            result_state = RESULT_STATE_NEEDS_USER_INPUT
+            title = "缺少关键信息"
+            msg = (needs_user_input.message if needs_user_input is not None else None) or user_visible_status or "请先补充关键字段后再估算。"
+        else:
+            result_state = RESULT_STATE_FALLBACK_REQUIRED if fallback_required else RESULT_STATE_FAILED
+            title = "识别未完成"
+            msg = user_visible_status or "暂时无法估算电费，请补充关键参数或重新拍摄铭牌。"
+
+    if not msg:
+        if user_visible_warnings:
+            msg = user_visible_warnings[0]
+        else:
+            msg = "请根据提示补充信息后继续。"
+
+    save_allowed = bool(success and has_estimate_values and result_state in {RESULT_STATE_USABLE, RESULT_STATE_USABLE_WITH_REVIEW})
+    return {
+        "result_state": result_state,
+        "save_allowed": save_allowed,
+        "user_status_title": title,
+        "user_status_message": msg,
+        "next_input_codes": codes,
+        "next_input_labels": labels,
+    }
+
+
+def _derive_diagnosis_support(
+    *,
+    success: bool,
+    error_code: Optional[str],
+    message: Optional[str],
+    confidence: Optional[float],
+    needs_user_input: Optional[NeedsUserInput],
+    device_mismatch_warning: Optional[str],
+    observability: Optional[Dict[str, object]],
+    fallback_required: bool,
+    decision_status: Optional[str],
+) -> Dict[str, object]:
+    mode: Literal["confident", "needs_review", "needs_user_input", "fallback"] = "confident"
+    status_text = "识别结果可用于初步估算"
+    review_reasons: List[str] = []
+    recommended_next_input: List[str] = []
+    user_visible_warnings: List[str] = []
+    normalized_message = (message or "").lower()
+    obs = observability or {}
+    input_binding_risk_flags = obs.get("input_binding_risk_flags")
+    season_missing_reasons = obs.get("season_missing_reasons")
+
+    def mark_needs_review() -> None:
+        nonlocal mode, status_text
+        if mode == "confident":
+            mode = "needs_review"
+        if mode == "needs_review":
+            status_text = "这次铭牌识别不够稳定，建议复核"
+
+    if needs_user_input is not None:
+        mode = "needs_user_input"
+        status_text = "缺少关键字段，请手动补充后再估算"
+        field = (needs_user_input.field or "").strip().lower()
+        if field == "cycles":
+            _append_unique(review_reasons, "缺少使用次数")
+            _append_unique(recommended_next_input, "manual_cycles")
+            _append_unique(user_visible_warnings, "洗衣机需要补充本月使用次数后才能完成估算。")
+        elif field in {"power_w", "input_power_w"}:
+            _append_unique(review_reasons, "输入功率字段可能识别不准")
+            _append_unique(recommended_next_input, "manual_power")
+            _append_unique(recommended_next_input, "retake_photo")
+            _append_unique(user_visible_warnings, "建议补拍清晰铭牌，或手动填写功率后继续。")
+        elif field in {"hours_per_day", "days"}:
+            _append_unique(review_reasons, "缺少使用时长信息")
+            _append_unique(recommended_next_input, "confirm_usage_hours")
+            _append_unique(user_visible_warnings, "请补充每天使用时长和计费天数。")
+        else:
+            _append_unique(review_reasons, "缺少关键字段")
+            _append_unique(recommended_next_input, "confirm_usage_hours")
+            _append_unique(user_visible_warnings, "请先补充缺失字段，再继续估算。")
+    elif not success:
+        if error_code == ERROR_INVALID_USAGE_INPUT and fallback_required:
+            mark_needs_review()
+        elif error_code == ERROR_INVALID_USAGE_INPUT:
+            mode = "needs_user_input"
+            status_text = "输入参数需要补充或修正后再试"
+            if "cycle" in normalized_message:
+                _append_unique(review_reasons, "缺少使用次数")
+                _append_unique(recommended_next_input, "manual_cycles")
+            if "hour" in normalized_message or "day" in normalized_message:
+                _append_unique(review_reasons, "缺少使用时长信息")
+                _append_unique(recommended_next_input, "confirm_usage_hours")
+            if not recommended_next_input:
+                _append_unique(review_reasons, "输入参数需要确认")
+                _append_unique(recommended_next_input, "confirm_usage_hours")
+            _append_unique(user_visible_warnings, "请先确认输入参数，再继续识别。")
+        elif error_code == ERROR_INVALID_DEVICE_TYPE:
+            mode = "needs_review"
+            status_text = "设备类型需要确认后再识别"
+            _append_unique(review_reasons, "设备类型可能需要确认")
+            _append_unique(recommended_next_input, "confirm_device_type")
+            _append_unique(user_visible_warnings, "请选择正确设备类型后重试。")
+        elif error_code in {
+            ERROR_OCR_RUNTIME,
+            ERROR_POWER_NOT_FOUND,
+            ERROR_INVALID_IMAGE,
+            ERROR_IMAGE_DECODE_FAILED,
+            ERROR_IMAGE_TOO_LARGE,
+        } or fallback_required:
+            mode = "fallback"
+            status_text = "这次铭牌识别不够稳定，建议复核"
+            _append_unique(review_reasons, "铭牌文字识别不够清晰")
+            _append_unique(recommended_next_input, "retake_photo")
+            _append_unique(user_visible_warnings, "建议在光线充足环境下重拍，并尽量正对铭牌。")
+            if error_code == ERROR_POWER_NOT_FOUND:
+                _append_unique(review_reasons, "输入功率字段可能识别不准")
+                _append_unique(recommended_next_input, "manual_power")
+                _append_unique(user_visible_warnings, "若重拍仍失败，可手动填写功率完成估算。")
+        else:
+            mode = "needs_review"
+            status_text = "本次结果建议复核后再使用"
+            _append_unique(review_reasons, "本次识别结果需要复核")
+            _append_unique(recommended_next_input, "retake_photo")
+    else:
+        if decision_status == "needs_confirmation" or fallback_required:
+            mark_needs_review()
+            _append_unique(review_reasons, "铭牌文字识别不够清晰")
+            _append_unique(recommended_next_input, "retake_photo")
+            _append_unique(user_visible_warnings, "当前结果建议先复核铭牌后再作为最终依据。")
+        if confidence is not None and confidence < CONF_THRESHOLD:
+            mark_needs_review()
+            _append_unique(review_reasons, "铭牌文字识别不够清晰")
+            _append_unique(recommended_next_input, "retake_photo")
+            _append_unique(user_visible_warnings, "关键字段置信度偏低，建议补拍后复核。")
+        if isinstance(input_binding_risk_flags, list) and input_binding_risk_flags:
+            mark_needs_review()
+            _append_unique(review_reasons, "输入功率字段可能识别不准")
+            _append_unique(recommended_next_input, "manual_power")
+            _append_unique(user_visible_warnings, "功率字段存在冲突，建议手动确认功率。")
+        if isinstance(season_missing_reasons, list) and "algorithm1_season_hit_missing" in season_missing_reasons:
+            mark_needs_review()
+            _append_unique(review_reasons, "季节耗电量字段不完整")
+            _append_unique(user_visible_warnings, "未识别到完整季节耗电量，已使用定频估算路径。")
+
+    if device_mismatch_warning:
+        if mode == "confident":
+            mode = "needs_review"
+        _append_unique(review_reasons, "设备类型可能需要确认")
+        _append_unique(recommended_next_input, "confirm_device_type")
+        _append_unique(user_visible_warnings, "检测到设备类型可能与所选不一致，请确认。")
+
+    if mode == "confident" and not user_visible_warnings:
+        _append_unique(user_visible_warnings, "当前识别结果可直接用于本月估算。")
+
+    if mode == "needs_review" and not review_reasons:
+        _append_unique(review_reasons, "本次识别结果建议复核")
+    if mode == "needs_user_input" and not review_reasons:
+        _append_unique(review_reasons, "缺少关键字段")
+    if mode == "fallback" and not review_reasons:
+        _append_unique(review_reasons, "铭牌文字识别不够清晰")
+
+    recommended_next_input = [x for x in recommended_next_input if x in NEXT_INPUT_ACTIONS]
+    mode = mode if mode in DIAGNOSIS_MODES else "needs_review"
+
+    return {
+        "diagnosis_mode": mode,
+        "user_visible_status": status_text,
+        "review_reasons": review_reasons,
+        "recommended_next_input": recommended_next_input,
+        "user_visible_warnings": user_visible_warnings,
+    }
+
+
 def _store_result(request_id: str, payload: Dict[str, object]) -> None:
     RESULT_STORE[request_id] = payload
     if len(RESULT_STORE) > MAX_RESULT_STORE:
@@ -207,7 +462,30 @@ def _error_result(
     device_mismatch_warning: Optional[str] = None,
     debug_trace: Optional[Dict[str, object]] = None,
     fallback_required: bool = False,
+    decision_status: Optional[str] = None,
 ) -> EstimateResponse:
+    diagnosis_support = _derive_diagnosis_support(
+        success=False,
+        error_code=error_code,
+        message=message,
+        confidence=None,
+        needs_user_input=needs_user_input,
+        device_mismatch_warning=device_mismatch_warning,
+        observability=observability,
+        fallback_required=fallback_required,
+        decision_status=decision_status,
+    )
+    status_contract = _build_status_contract(
+        success=False,
+        fallback_required=fallback_required,
+        diagnosis_mode=str(diagnosis_support["diagnosis_mode"]),
+        needs_user_input=needs_user_input,
+        recommended_next_input=list(diagnosis_support["recommended_next_input"]),
+        user_visible_status=str(diagnosis_support["user_visible_status"]),
+        user_visible_warnings=list(diagnosis_support["user_visible_warnings"]),
+        message=message,
+        has_estimate_values=False,
+    )
     return EstimateResponse(
         success=False,
         request_id=request_id,
@@ -218,6 +496,17 @@ def _error_result(
         observability=observability or {},
         needs_user_input=NeedsUserInputModel(**needs_user_input.__dict__) if needs_user_input is not None else None,
         device_mismatch_warning=device_mismatch_warning,
+        diagnosis_mode=str(diagnosis_support["diagnosis_mode"]),
+        user_visible_status=str(diagnosis_support["user_visible_status"]),
+        review_reasons=list(diagnosis_support["review_reasons"]),
+        recommended_next_input=list(diagnosis_support["recommended_next_input"]),
+        user_visible_warnings=list(diagnosis_support["user_visible_warnings"]),
+        result_state=str(status_contract["result_state"]),
+        save_allowed=bool(status_contract["save_allowed"]),
+        user_status_title=str(status_contract["user_status_title"]),
+        user_status_message=str(status_contract["user_status_message"]),
+        next_input_codes=list(status_contract["next_input_codes"]),
+        next_input_labels=list(status_contract["next_input_labels"]),
         debug_trace=debug_trace,
         error_code=error_code,
         fallback_required=fallback_required,
@@ -245,6 +534,8 @@ def _build_result(
     device_mismatch_warning: Optional[str] = None,
     debug_trace: Optional[Dict[str, object]] = None,
     error_code: Optional[str] = None,
+    fallback_required: bool = False,
+    decision_status: Optional[str] = None,
 ) -> EstimateResponse:
     billing_power = power_w if power_w is not None else 100.0
     bill_result = estimate_simple_bill(
@@ -255,6 +546,28 @@ def _build_result(
         device_type=device_type,
         custom_device_name=custom_device_name,
         exact_energy_kwh=exact_energy_kwh,
+    )
+    diagnosis_support = _derive_diagnosis_support(
+        success=True,
+        error_code=error_code,
+        message="ok",
+        confidence=confidence,
+        needs_user_input=needs_user_input,
+        device_mismatch_warning=device_mismatch_warning,
+        observability=observability,
+        fallback_required=fallback_required,
+        decision_status=decision_status,
+    )
+    status_contract = _build_status_contract(
+        success=True,
+        fallback_required=fallback_required,
+        diagnosis_mode=str(diagnosis_support["diagnosis_mode"]),
+        needs_user_input=needs_user_input,
+        recommended_next_input=list(diagnosis_support["recommended_next_input"]),
+        user_visible_status=str(diagnosis_support["user_visible_status"]),
+        user_visible_warnings=list(diagnosis_support["user_visible_warnings"]),
+        message="ok",
+        has_estimate_values=True,
     )
     return EstimateResponse(
         success=True,
@@ -272,9 +585,20 @@ def _build_result(
         observability=observability,
         needs_user_input=NeedsUserInputModel(**needs_user_input.__dict__) if needs_user_input is not None else None,
         device_mismatch_warning=device_mismatch_warning,
+        diagnosis_mode=str(diagnosis_support["diagnosis_mode"]),
+        user_visible_status=str(diagnosis_support["user_visible_status"]),
+        review_reasons=list(diagnosis_support["review_reasons"]),
+        recommended_next_input=list(diagnosis_support["recommended_next_input"]),
+        user_visible_warnings=list(diagnosis_support["user_visible_warnings"]),
+        result_state=str(status_contract["result_state"]),
+        save_allowed=bool(status_contract["save_allowed"]),
+        user_status_title=str(status_contract["user_status_title"]),
+        user_status_message=str(status_contract["user_status_message"]),
+        next_input_codes=list(status_contract["next_input_codes"]),
+        next_input_labels=list(status_contract["next_input_labels"]),
         debug_trace=debug_trace,
         error_code=error_code,
-        fallback_required=False,
+        fallback_required=fallback_required,
         message="ok",
     )
 
@@ -628,6 +952,7 @@ def billing_simple(payload: BillingSimpleRequest) -> EstimateResponse:
             "fallback_reason": None,
             "branch": "manual",
         },
+        decision_status="auto_applied",
     )
     _store_result(request_id, result.model_dump())
     return result
@@ -658,9 +983,22 @@ async def estimate(
     started_at = perf_counter()
     debug_trace: Optional[Dict[str, object]] = None
     debug_dir: Optional[Path] = None
+    timing_ms: Dict[str, float] = {
+        "request_read_ms": 0.0,
+        "upload_ms": 0.0,
+        "preprocess_ms": 0.0,
+        "ocr_ms": 0.0,
+        "parse_ms": 0.0,
+        "billing_ms": 0.0,
+    }
 
     def elapsed_ms() -> float:
         return round((perf_counter() - started_at) * 1000.0, 2)
+
+    def timing_payload() -> Dict[str, float]:
+        payload = {k: round(float(v), 2) for k, v in timing_ms.items()}
+        payload["total_ms"] = elapsed_ms()
+        return payload
 
     def build_observability(
         *,
@@ -682,6 +1020,7 @@ async def estimate(
             "candidate_count": candidate_count,
             "algorithm_path": algorithm_path,
             "fallback_reason": fallback_reason,
+            "timing_ms": timing_payload(),
         }
         if extras:
             payload.update(extras)
@@ -864,7 +1203,10 @@ async def estimate(
                 _store_result(request_id, response.model_dump())
                 return response
 
+    request_read_started = perf_counter()
     raw = await image.read()
+    timing_ms["request_read_ms"] = round((perf_counter() - request_read_started) * 1000.0, 2)
+    timing_ms["upload_ms"] = timing_ms["request_read_ms"]
     upload_size_bytes = len(raw)
     if not raw:
         response = _error_result(
@@ -986,6 +1328,7 @@ async def estimate(
     }
     async with OCR_SEMAPHORE:
         try:
+            preprocess_started = perf_counter()
             selected_raw, used_branch, rectify_meta = choose_ocr_branch(img)
             small_label_mode = bool(rectify_meta.get("small_label_mode", False))
             if debug and debug_trace is not None:
@@ -1008,11 +1351,14 @@ async def estimate(
                 selected = preprocess_small_label_image(selected_raw, None)
             else:
                 selected = preprocess_image(selected_raw, roi, upsample_small=(used_branch == "rectified"))
+            timing_ms["preprocess_ms"] = round((perf_counter() - preprocess_started) * 1000.0, 2)
             if debug and debug_trace is not None:
                 debug_trace["debug_images"]["final_ocr_input_image"] = _save_debug_image(
                     debug_dir, "04_final_ocr_input.png", selected
                 )
+            ocr_started = perf_counter()
             lines = run_ocr(selected)
+            timing_ms["ocr_ms"] = round((perf_counter() - ocr_started) * 1000.0, 2)
             if debug and debug_trace is not None:
                 ocr_h = max(1.0, float(selected.shape[0]))
                 ocr_w = max(1.0, float(selected.shape[1]))
@@ -1055,6 +1401,7 @@ async def estimate(
             _store_result(request_id, response.model_dump())
             return response
 
+        parse_started = perf_counter()
         detected_device_type, detected_score, detection_scores = detect_device_type(lines)
         effective_device_type, mismatch_warning = resolve_device_routing(
             selected_device_type=device_type,
@@ -1093,6 +1440,7 @@ async def estimate(
             decision.status = "needs_confirmation"
             decision.message = "input power candidate ambiguous, manual confirmation required"
             decision.needs_user_input = NeedsUserInput(field="power_w", message=_AC_FALLBACK_INPUT_MESSAGE)
+        timing_ms["parse_ms"] = round((perf_counter() - parse_started) * 1000.0, 2)
         if debug and effective_device_type == "AIR_CONDITIONER_INVERTER":
             try:
                 branch_compare: Dict[str, object] = {"selected_branch": used_branch}
@@ -1288,6 +1636,7 @@ async def estimate(
             device_mismatch_warning=mismatch_warning,
             debug_trace=debug_trace,
             fallback_required=True,
+            decision_status=decision.status,
         )
         _store_result(
             request_id,
@@ -1312,6 +1661,7 @@ async def estimate(
             device_mismatch_warning=mismatch_warning,
             debug_trace=debug_trace,
             fallback_required=True,
+            decision_status=decision.status,
         )
         _store_result(
             request_id,
@@ -1323,6 +1673,7 @@ async def estimate(
         return response
 
     if decision.status == "needs_confirmation":
+        billing_started = perf_counter()
         response = _build_result(
             request_id=request_id,
             device_type=effective_device_type,
@@ -1343,8 +1694,12 @@ async def estimate(
             device_mismatch_warning=mismatch_warning,
             debug_trace=debug_trace,
             error_code=ERROR_DEVICE_MISMATCH if mismatch_warning else None,
+            fallback_required=True,
+            decision_status=decision.status,
         )
-        response.fallback_required = True
+        timing_ms["billing_ms"] = round((perf_counter() - billing_started) * 1000.0, 2)
+        if response.observability is not None:
+            response.observability["timing_ms"] = timing_payload()
         response.message = decision.message
         if debug and response.energy is not None and response.bill is not None and debug_trace is not None:
             debug_trace["billing_trace"]["monthly_kwh"] = response.energy.default_kwh
@@ -1358,6 +1713,7 @@ async def estimate(
         )
         return response
 
+    billing_started = perf_counter()
     response = _build_result(
         request_id=request_id,
         device_type=effective_device_type,
@@ -1378,7 +1734,12 @@ async def estimate(
         device_mismatch_warning=mismatch_warning,
         debug_trace=debug_trace,
         error_code=ERROR_DEVICE_MISMATCH if mismatch_warning else None,
+        fallback_required=False,
+        decision_status=decision.status,
     )
+    timing_ms["billing_ms"] = round((perf_counter() - billing_started) * 1000.0, 2)
+    if response.observability is not None:
+        response.observability["timing_ms"] = timing_payload()
     if debug and response.energy is not None and response.bill is not None and debug_trace is not None:
         debug_trace["billing_trace"]["monthly_kwh"] = response.energy.default_kwh
         debug_trace["billing_trace"]["monthly_yuan"] = response.bill.default_yuan
@@ -1531,7 +1892,19 @@ def agent_insights(payload: AgentInsightsRequest) -> AgentInsightsOutput:
     return service.generate_insights(payload)
 
 
+@app.post("/api/v1/agent/ask", response_model=AgentAskResponse)
+def agent_ask(payload: AgentAskRequest) -> AgentAskResponse:
+    service = _agent_ask_service()
+    return service.ask(payload)
+
+
 @app.post("/api/v1/rag/advice", response_model=RagAdviceResponse)
 def rag_advice(payload: RagAdviceRequest) -> RagAdviceResponse:
     service = _rag_service()
     return service.generate(payload)
+
+
+@app.post("/api/v1/qa/ask", response_model=QaAskResponse)
+def qa_ask(payload: QaAskRequest) -> QaAskResponse:
+    service = _qa_service()
+    return service.ask(payload)

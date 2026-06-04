@@ -47,6 +47,11 @@ class DeviceLedgerItem(BaseModel):
     risk_level: Literal["low", "medium", "high", "unknown"]
     risk_reason: Optional[str] = None
     device_mismatch_warning: Optional[str] = None
+    diagnosis_mode: Optional[str] = None
+    user_visible_status: Optional[str] = None
+    review_reasons: List[str] = Field(default_factory=list)
+    recommended_next_input: List[str] = Field(default_factory=list)
+    user_visible_warnings: List[str] = Field(default_factory=list)
     created_at: str
     updated_at: str
     raw_estimate_request_id: Optional[str] = None
@@ -101,6 +106,11 @@ class LedgerService:
         item_name = raw_name or str(payload.get("custom_device_name") or "").strip() or device_type
         bill = payload.get("bill") if isinstance(payload.get("bill"), dict) else None
         energy = payload.get("energy") if isinstance(payload.get("energy"), dict) else None
+        save_allowed = payload.get("save_allowed")
+        if isinstance(save_allowed, bool) and not save_allowed:
+            raise LedgerError(ERROR_LEDGER_EMPTY_RESULT, "estimate source is not allowed to save")
+        if bill is None or energy is None:
+            raise LedgerError(ERROR_LEDGER_EMPTY_RESULT, "estimate source missing bill/energy")
         raw: Dict[str, object] = {
             "id": f"ldg-{uuid.uuid4().hex[:10]}",
             "name": item_name,
@@ -116,6 +126,11 @@ class LedgerService:
             "confidence": payload.get("confidence"),
             "algorithm_path": payload.get("algorithm_path"),
             "device_mismatch_warning": payload.get("device_mismatch_warning"),
+            "diagnosis_mode": payload.get("diagnosis_mode"),
+            "user_visible_status": payload.get("user_visible_status"),
+            "review_reasons": _to_str_list(payload.get("review_reasons")),
+            "recommended_next_input": _to_str_list(payload.get("recommended_next_input")),
+            "user_visible_warnings": _to_str_list(payload.get("user_visible_warnings")),
             "raw_estimate_request_id": request_id,
             "_hours_per_day": _to_opt_float(payload.get("observability", {}).get("hours_per_day")) if isinstance(payload.get("observability"), dict) else None,
             "_days": _to_opt_int(payload.get("observability", {}).get("days")) if isinstance(payload.get("observability"), dict) else None,
@@ -176,6 +191,11 @@ class LedgerService:
             "confidence": None,
             "algorithm_path": "manual_input",
             "device_mismatch_warning": None,
+            "diagnosis_mode": "confident",
+            "user_visible_status": "手动录入结果可用于估算",
+            "review_reasons": [],
+            "recommended_next_input": [],
+            "user_visible_warnings": ["当前结果基于手动输入字段。"],
             "raw_estimate_request_id": None,
             "_hours_per_day": hours_per_day,
             "_days": days,
@@ -298,6 +318,11 @@ class LedgerService:
             risk_level=str(raw.get("risk_level") or "unknown"),  # type: ignore[arg-type]
             risk_reason=_to_opt_str(raw.get("risk_reason")),
             device_mismatch_warning=_to_opt_str(raw.get("device_mismatch_warning")),
+            diagnosis_mode=_to_opt_str(raw.get("diagnosis_mode")),
+            user_visible_status=_to_opt_str(raw.get("user_visible_status")),
+            review_reasons=_to_str_list(raw.get("review_reasons")),
+            recommended_next_input=_to_str_list(raw.get("recommended_next_input")),
+            user_visible_warnings=_to_str_list(raw.get("user_visible_warnings")),
             created_at=str(raw["created_at"]),
             updated_at=str(raw["updated_at"]),
             raw_estimate_request_id=_to_opt_str(raw.get("raw_estimate_request_id")),
@@ -331,6 +356,17 @@ def _to_opt_str(value: object) -> Optional[str]:
         return None
     text = str(value).strip()
     return text if text else None
+
+
+def _to_str_list(value: object) -> List[str]:
+    if not isinstance(value, list):
+        return []
+    output: List[str] = []
+    for item in value:
+        text = _to_opt_str(item)
+        if text is not None:
+            output.append(text)
+    return output
 
 
 def _safe_value_from_range(payload: Optional[Dict[str, object]], key: str) -> Optional[float]:
