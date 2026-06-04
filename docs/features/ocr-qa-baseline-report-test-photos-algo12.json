@@ -1,0 +1,619 @@
+{
+  "run_date": "2026-05-10",
+  "acceptance": "???? + ????1???2",
+  "summary": {
+    "total_samples": 18,
+    "pass_count": 15,
+    "pass_rate": 0.8333,
+    "fail_count": 3,
+    "fail_rate": 0.1667,
+    "avg_latency_ms": 1358.7,
+    "p50_latency_ms": 1196.66,
+    "p95_latency_ms": 1561.16,
+    "fallback_rate": 0.7778,
+    "route_distribution": {
+      "algorithm2": 10,
+      "none": 3,
+      "algorithm1": 5
+    },
+    "failure_type_distribution": {
+      "power not found in OCR text": 3
+    }
+  },
+  "rows": [
+    {
+      "index": 1,
+      "file": "d3029266a00fe879ae33ad42d67238bf.jpg",
+      "status_code": 200,
+      "latency_ms": 5338.42,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.6492,
+      "passed": true,
+      "observability": {
+        "used_branch": "rectified",
+        "rectify_meta": {
+          "area_ratio": 0.2794,
+          "width_skew": 0.1246,
+          "height_skew": 0.0265,
+          "top_slope": 0.0832,
+          "bottom_slope": 0.0422,
+          "skew_score": 0.1246
+        },
+        "line_count": 12,
+        "candidate_count": 25,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 1.0,
+        "template_candidate_count": 4,
+        "label_candidate_count": 29,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "file": "屏幕截图 2026-05-08 204639.png",
+      "status_code": 200,
+      "latency_ms": 1183.17,
+      "success": false,
+      "fallback_required": true,
+      "algorithm_path": "none",
+      "message": "power not found in OCR text",
+      "source": null,
+      "confidence": null,
+      "passed": false,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.9599,
+          "width_skew": 0.0368,
+          "height_skew": 0.0552,
+          "top_slope": 0.0695,
+          "bottom_slope": 0.0238,
+          "skew_score": 0.0695
+        },
+        "line_count": 13,
+        "candidate_count": 3,
+        "template_type": "unknown",
+        "template_score": 0.0,
+        "template_candidate_count": 0,
+        "label_candidate_count": 4,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "file": "屏幕截图 2026-05-08 204716.png",
+      "status_code": 200,
+      "latency_ms": 1561.16,
+      "success": false,
+      "fallback_required": true,
+      "algorithm_path": "none",
+      "message": "power not found in OCR text",
+      "source": null,
+      "confidence": null,
+      "passed": false,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.6957,
+          "width_skew": 0.0017,
+          "height_skew": 0.0,
+          "top_slope": 0.0034,
+          "bottom_slope": 0.0034,
+          "skew_score": 0.0034
+        },
+        "line_count": 14,
+        "candidate_count": 5,
+        "template_type": "unknown",
+        "template_score": 0.0,
+        "template_candidate_count": 0,
+        "label_candidate_count": 11,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "file": "屏幕截图 2026-05-08 204741.png",
+      "status_code": 200,
+      "latency_ms": 989.73,
+      "success": true,
+      "fallback_required": false,
+      "algorithm_path": "algorithm1",
+      "message": "ok",
+      "source": "season_kwh_1136",
+      "confidence": 0.8483,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "skew_score": 0.0,
+          "area_ratio": 0.4315
+        },
+        "line_count": 11,
+        "candidate_count": 13,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.62,
+        "template_candidate_count": 4,
+        "label_candidate_count": 22,
+        "season_missing_reasons": []
+      }
+    },
+    {
+      "index": 5,
+      "file": "屏幕截图 2026-05-08 204811.png",
+      "status_code": 200,
+      "latency_ms": 980.71,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.6472,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.9471,
+          "width_skew": 0.0,
+          "height_skew": 0.0,
+          "top_slope": 0.0,
+          "bottom_slope": 0.0,
+          "skew_score": 0.0
+        },
+        "line_count": 14,
+        "candidate_count": 37,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 1.0,
+        "template_candidate_count": 4,
+        "label_candidate_count": 43,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "file": "屏幕截图 2026-05-08 204847.png",
+      "status_code": 200,
+      "latency_ms": 922.9,
+      "success": true,
+      "fallback_required": false,
+      "algorithm_path": "algorithm1",
+      "message": "ok",
+      "source": "season_kwh_1136",
+      "confidence": 0.8427,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.5209,
+          "width_skew": 0.0,
+          "height_skew": 0.006,
+          "top_slope": 0.0091,
+          "bottom_slope": 0.0,
+          "skew_score": 0.0091
+        },
+        "line_count": 10,
+        "candidate_count": 21,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.62,
+        "template_candidate_count": 4,
+        "label_candidate_count": 36,
+        "season_missing_reasons": []
+      }
+    },
+    {
+      "index": 7,
+      "file": "微信图片_20260510161049_70_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1222.94,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.6891,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "skew_score": 0.0,
+          "area_ratio": 0.0406
+        },
+        "line_count": 12,
+        "candidate_count": 35,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 1.0,
+        "template_candidate_count": 4,
+        "label_candidate_count": 38,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "file": "微信图片_20260510161050_71_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1246.25,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.6535,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.0664,
+          "width_skew": 0.0526,
+          "height_skew": 0.0135,
+          "top_slope": 0.0365,
+          "bottom_slope": 0.0519,
+          "skew_score": 0.0526
+        },
+        "line_count": 11,
+        "candidate_count": 45,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.62,
+        "template_candidate_count": 4,
+        "label_candidate_count": 54,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "file": "微信图片_20260510161051_72_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1398.83,
+      "success": true,
+      "fallback_required": false,
+      "algorithm_path": "algorithm1",
+      "message": "ok",
+      "source": "season_kwh_1136",
+      "confidence": 0.8568,
+      "passed": true,
+      "observability": {
+        "used_branch": "rectified",
+        "rectify_meta": {
+          "area_ratio": 0.5957,
+          "width_skew": 0.0243,
+          "height_skew": 0.0703,
+          "top_slope": 0.1453,
+          "bottom_slope": 0.0243,
+          "skew_score": 0.1453
+        },
+        "line_count": 14,
+        "candidate_count": 21,
+        "template_type": "inverter_gb21455",
+        "template_score": 0.8,
+        "template_candidate_count": 4,
+        "label_candidate_count": 61,
+        "season_missing_reasons": []
+      }
+    },
+    {
+      "index": 10,
+      "file": "微信图片_20260510161053_73_42.jpg",
+      "status_code": 200,
+      "latency_ms": 827.21,
+      "success": true,
+      "fallback_required": false,
+      "algorithm_path": "algorithm2",
+      "message": "ok",
+      "source": "ac_fixed_dynamic",
+      "confidence": 0.7944,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "skew_score": 0.0,
+          "area_ratio": 0.1648
+        },
+        "line_count": 5,
+        "candidate_count": 4,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.94,
+        "template_candidate_count": 4,
+        "label_candidate_count": 1,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 11,
+      "file": "微信图片_20260510161055_74_42.jpg",
+      "status_code": 200,
+      "latency_ms": 595.53,
+      "success": false,
+      "fallback_required": true,
+      "algorithm_path": "none",
+      "message": "power not found in OCR text",
+      "source": null,
+      "confidence": null,
+      "passed": false,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.0376,
+          "width_skew": 0.023,
+          "height_skew": 0.0061,
+          "top_slope": 0.1384,
+          "bottom_slope": 0.1183,
+          "skew_score": 0.1384
+        },
+        "line_count": 7,
+        "candidate_count": 11,
+        "template_type": "unknown",
+        "template_score": 0.0,
+        "template_candidate_count": 0,
+        "label_candidate_count": 11,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 12,
+      "file": "微信图片_20260510161056_75_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1196.66,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_fixed_dynamic",
+      "confidence": 0.6898,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.1463,
+          "width_skew": 0.0012,
+          "height_skew": 0.0153,
+          "top_slope": 0.0883,
+          "bottom_slope": 0.0639,
+          "skew_score": 0.0883
+        },
+        "line_count": 13,
+        "candidate_count": 10,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.47,
+        "template_candidate_count": 4,
+        "label_candidate_count": 8,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 13,
+      "file": "微信图片_20260510161057_76_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1021.29,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm1",
+      "message": "low confidence candidate requires confirmation",
+      "source": "season_kwh_1136",
+      "confidence": 0.7516,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "skew_score": 0.0,
+          "area_ratio": 0.1791
+        },
+        "line_count": 8,
+        "candidate_count": 11,
+        "template_type": "inverter_gb21455",
+        "template_score": 0.8,
+        "template_candidate_count": 4,
+        "label_candidate_count": 9,
+        "season_missing_reasons": []
+      }
+    },
+    {
+      "index": 14,
+      "file": "微信图片_20260510161058_77_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1419.02,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_fixed_dynamic",
+      "confidence": 0.6993,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.1745,
+          "width_skew": 0.0989,
+          "height_skew": 0.0055,
+          "top_slope": 0.0702,
+          "bottom_slope": 0.0537,
+          "skew_score": 0.0989
+        },
+        "line_count": 10,
+        "candidate_count": 8,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.5,
+        "template_candidate_count": 4,
+        "label_candidate_count": 4,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "file": "微信图片_20260510161059_78_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1260.52,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.6656,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.4336,
+          "width_skew": 0.0765,
+          "height_skew": 0.0093,
+          "top_slope": 0.0634,
+          "bottom_slope": 0.0673,
+          "skew_score": 0.0765
+        },
+        "line_count": 11,
+        "candidate_count": 17,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.94,
+        "template_candidate_count": 4,
+        "label_candidate_count": 17,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "file": "微信图片_20260510161059_79_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1246.44,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.6658,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.2723,
+          "width_skew": 0.0922,
+          "height_skew": 0.0406,
+          "top_slope": 0.0513,
+          "bottom_slope": 0.0222,
+          "skew_score": 0.0922
+        },
+        "line_count": 6,
+        "candidate_count": 17,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.94,
+        "template_candidate_count": 2,
+        "label_candidate_count": 16,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 17,
+      "file": "微信图片_20260510161100_80_42.jpg",
+      "status_code": 200,
+      "latency_ms": 646.68,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm2",
+      "message": "low confidence candidate requires confirmation",
+      "source": "ac_curve_dynamic",
+      "confidence": 0.7009,
+      "passed": true,
+      "observability": {
+        "used_branch": "original",
+        "rectify_meta": {
+          "area_ratio": 0.0519,
+          "width_skew": 0.0416,
+          "height_skew": 0.0032,
+          "top_slope": 0.0436,
+          "bottom_slope": 0.038,
+          "skew_score": 0.0436
+        },
+        "line_count": 8,
+        "candidate_count": 12,
+        "template_type": "fixed_gb12021_3",
+        "template_score": 0.71,
+        "template_candidate_count": 4,
+        "label_candidate_count": 10,
+        "season_missing_reasons": [
+          "cooling_season_kwh_missing",
+          "heating_season_kwh_missing",
+          "algorithm1_season_hit_missing"
+        ]
+      }
+    },
+    {
+      "index": 18,
+      "file": "微信图片_20260510161101_81_42.jpg",
+      "status_code": 200,
+      "latency_ms": 1399.17,
+      "success": true,
+      "fallback_required": true,
+      "algorithm_path": "algorithm1",
+      "message": "low confidence candidate requires confirmation",
+      "source": "season_kwh_1136",
+      "confidence": 0.7043,
+      "passed": true,
+      "observability": {
+        "used_branch": "rectified",
+        "rectify_meta": {
+          "area_ratio": 0.5387,
+          "width_skew": 0.0435,
+          "height_skew": 0.0492,
+          "top_slope": 0.0828,
+          "bottom_slope": 0.1573,
+          "skew_score": 0.1573
+        },
+        "line_count": 11,
+        "candidate_count": 15,
+        "template_type": "inverter_gb21455",
+        "template_score": 0.54,
+        "template_candidate_count": 4,
+        "label_candidate_count": 13,
+        "season_missing_reasons": []
+      }
+    }
+  ]
+}

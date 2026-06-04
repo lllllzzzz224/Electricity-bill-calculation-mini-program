@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>上传测试页</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; max-width: 760px; margin: 24px auto; padding: 0 12px; }
+    h1 { margin: 0 0 8px; }
+    .card { border: 1px solid #d9dde5; border-radius: 12px; padding: 16px; }
+    label { display: block; margin-top: 12px; font-weight: 600; }
+    input, select, button { width: 100%; margin-top: 6px; padding: 10px; font-size: 14px; }
+    button { cursor: pointer; border: 0; border-radius: 8px; background: #0b6bcb; color: #fff; font-weight: 600; }
+    .btn-lite { background: #e9eef5; color: #123; }
+    .hint { margin-top: 8px; color: #667085; font-size: 13px; }
+    .error { color: #b3261e; margin-top: 12px; white-space: pre-wrap; }
+    .hidden { display: none; }
+    .camera-box { margin-top: 12px; border: 1px solid #cfe0fb; border-radius: 10px; padding: 10px; background: #fafcff; }
+    .camera-preview-wrap { position: relative; margin-top: 8px; }
+    video { width: 100%; border-radius: 8px; background: #111; }
+    #capturedPreview { width: 100%; border-radius: 8px; border: 1px solid #cfe0fb; margin-top: 8px; }
+    .roi-guide {
+      position: absolute;
+      border: 2px solid rgba(36, 150, 255, 0.95);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.18) inset;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .camera-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <h1>上传测试页</h1>
+  <p>流程：拍照/选图 -> OCR提取功率 -> 一口价计算 -> 结果页</p>
+
+  <div class="card">
+    <label for="image">铭牌图片（拍照优先）</label>
+    <input id="image" type="file" accept="image/*" capture="environment" />
+
+    <div class="camera-box">
+      <div>相机直拍（浏览器支持时可用）</div>
+      <div class="camera-preview-wrap">
+        <video id="cameraPreview" autoplay playsinline muted hidden></video>
+        <div id="roiGuide" class="roi-guide hidden"></div>
+      </div>
+      <canvas id="cameraCanvas" hidden></canvas>
+      <img id="capturedPreview" alt="拍照预览" hidden />
+      <div class="camera-actions">
+        <button id="openCameraBtn" class="btn-lite" type="button">打开相机</button>
+        <button id="captureBtn" class="btn-lite" type="button">拍照取图</button>
+        <button id="useCaptureBtn" class="btn-lite" type="button" disabled>确认照片</button>
+      </div>
+      <button id="retakeBtn" class="btn-lite hidden" type="button">重拍</button>
+      <div id="captureStatus" class="hint">建议将铭牌放在画面中间区域，减少反光干扰。</div>
+    </div>
+
+    <label for="deviceType">设备类型</label>
+    <select id="deviceType">
+      <option value="AIR_CONDITIONER_INVERTER">空调</option>
+      <option value="REFRIGERATOR">冰箱</option>
+      <option value="WASHING_MACHINE">洗衣机</option>
+      <option value="ELECTRIC_WATER_HEATER">电热水器</option>
+      <option value="COOKING_HEATING">厨房/电热</option>
+      <option value="HAIR_DRYER">吹风机</option>
+      <option value="CUSTOM">自定义</option>
+    </select>
+
+    <div id="customDeviceWrap" class="hidden">
+      <label for="customDeviceName">自定义设备名</label>
+      <input id="customDeviceName" type="text" maxlength="40" placeholder="例如：台式电脑" />
+    </div>
+
+    <div id="hoursWrap">
+      <label for="hoursPerDay">每天使用小时</label>
+      <input id="hoursPerDay" type="number" value="8" min="0.1" max="24" step="0.5" />
+      <div id="hoursHint" class="hint"></div>
+    </div>
+
+    <div id="cyclesWrap" class="hidden">
+      <label for="cycles">本月使用次数（cycles）</label>
+      <input id="cycles" type="number" min="1" max="300" step="1" placeholder="例如：12" />
+      <div class="hint">洗衣机按次数估算，请填写本月洗衣次数。</div>
+    </div>
+
+    <label for="days">计费天数</label>
+    <input id="days" type="number" value="30" min="1" max="31" step="1" />
+
+    <label for="landlordRate">房东一口价（元/度）</label>
+    <input id="landlordRate" type="number" value="1.5" min="0.1" max="10" step="0.01" />
+
+    <button id="submitBtn" type="button">上传并开始识别</button>
+    <div class="hint">低于置信度阈值或未命中功率时，会在结果页弹出手动输入功率。</div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const submitBtn = byId("submitBtn");
+    const error = byId("error");
+    const deviceTypeSelect = byId("deviceType");
+    const customDeviceWrap = byId("customDeviceWrap");
+    const hoursWrap = byId("hoursWrap");
+    const hoursHint = byId("hoursHint");
+    const cyclesWrap = byId("cyclesWrap");
+    const openCameraBtn = byId("openCameraBtn");
+    const captureBtn = byId("captureBtn");
+    const useCaptureBtn = byId("useCaptureBtn");
+    const retakeBtn = byId("retakeBtn");
+    const cameraPreview = byId("cameraPreview");
+    const cameraCanvas = byId("cameraCanvas");
+    const capturedPreview = byId("capturedPreview");
+    const roiGuide = byId("roiGuide");
+    const imageInput = byId("image");
+    const captureStatus = byId("captureStatus");
+
+    const ROI = { x: 0.10, y: 0.14, w: 0.80, h: 0.78 };
+    const ERROR_CODE_HINTS = {
+      INVALID_IMAGE: "图片无效，请重新拍照或更换清晰图片。",
+      IMAGE_TOO_LARGE: "图片过大，请压缩后重试（建议小于 6MB）。",
+      IMAGE_DECODE_FAILED: "图片无法读取，请重新拍照或改用相册图片。",
+      OCR_RUNTIME_ERROR: "识别服务暂时不可用，请稍后重试。",
+      POWER_NOT_FOUND: "暂未识别到可计算字段，可在结果页手动输入功率继续。",
+      NEEDS_USER_INPUT: "需要补充使用信息，请按页面提示继续。",
+      INVALID_USAGE_INPUT: "输入参数不合法，请检查后重试。",
+      INVALID_DEVICE_TYPE: "设备类型无效，请重新选择。"
+    };
+
+    let cameraStream = null;
+    let capturedBlob = null;
+    let captureMeta = null;
+    let capturedPreviewUrl = "";
+    let isCapturing = false;
+
+    function resolveUsageMode(deviceType) {
+      if (deviceType === "WASHING_MACHINE") return "cycles";
+      if (deviceType === "REFRIGERATOR") return "always_on";
+      return "hours";
+    }
+
+    function prettyApiError(payload, fallback = "请求失败，请稍后重试。") {
+      if (!payload) return fallback;
+      const code = payload?.error_code;
+      if (code && ERROR_CODE_HINTS[code]) return ERROR_CODE_HINTS[code];
+      const detail = payload?.detail;
+      if (typeof detail === "string" && detail.trim()) return detail;
+      if (typeof payload?.message === "string" && payload.message.trim()) return payload.message;
+      return fallback;
+    }
+
+    function setSubmitting(isSubmitting) {
+      submitBtn.disabled = isSubmitting;
+      submitBtn.textContent = isSubmitting ? "上传中..." : "上传并开始识别";
+    }
+
+    function syncInputVisibility() {
+      const deviceType = deviceTypeSelect.value;
+      const usageMode = resolveUsageMode(deviceType);
+      customDeviceWrap.classList.toggle("hidden", deviceType !== "CUSTOM");
+      cyclesWrap.classList.toggle("hidden", usageMode !== "cycles");
+      hoursWrap.classList.toggle("hidden", usageMode === "cycles");
+      if (usageMode === "always_on") {
+        hoursHint.textContent = "冰箱按全天运行计算，小时数不参与最终电费计算。";
+      } else {
+        hoursHint.textContent = "";
+      }
+    }
+
+    function clearCaptured() {
+      capturedBlob = null;
+      captureMeta = null;
+      if (capturedPreviewUrl) {
+        URL.revokeObjectURL(capturedPreviewUrl);
+        capturedPreviewUrl = "";
+      }
+      capturedPreview.src = "";
+      capturedPreview.hidden = true;
+      useCaptureBtn.disabled = true;
+      retakeBtn.classList.add("hidden");
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      cameraPreview.srcObject = null;
+      cameraPreview.hidden = true;
+      roiGuide.classList.add("hidden");
+    }
+
+    async function openCamera() {
+      error.textContent = "";
+      if (!navigator.mediaDevices?.getUserMedia) {
+        error.textContent = "当前浏览器不支持摄像头，请改用相册上传。";
+        return;
+      }
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        cameraPreview.srcObject = cameraStream;
+        cameraPreview.hidden = false;
+        capturedPreview.hidden = true;
+        roiGuide.classList.remove("hidden");
+        roiGuide.style.left = `${ROI.x * 100}%`;
+        roiGuide.style.top = `${ROI.y * 100}%`;
+        roiGuide.style.width = `${ROI.w * 100}%`;
+        roiGuide.style.height = `${ROI.h * 100}%`;
+        captureStatus.textContent = "请将铭牌放入蓝框内后拍照。";
+      } catch (_) {
+        error.textContent = "摄像头打开失败，请改用相册上传。";
+      }
+    }
+
+    function canvasToBlob(canvas, type = "image/jpeg", quality = 0.92) {
+      return new Promise((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (!blob) reject(new Error("拍照失败，请重试。"));
+          else resolve(blob);
+        }, type, quality);
+      });
+    }
+
+    async function captureFromCamera() {
+      error.textContent = "";
+      if (!cameraStream || !cameraPreview.videoWidth || !cameraPreview.videoHeight) {
+        error.textContent = "摄像头尚未准备好，请稍后重试。";
+        return;
+      }
+      isCapturing = true;
+      captureBtn.disabled = true;
+      try {
+        cameraCanvas.width = cameraPreview.videoWidth;
+        cameraCanvas.height = cameraPreview.videoHeight;
+        const ctx = cameraCanvas.getContext("2d");
+        ctx.drawImage(cameraPreview, 0, 0);
+        const blob = await canvasToBlob(cameraCanvas, "image/jpeg", 0.92);
+        capturedBlob = blob;
+        captureMeta = {
+          width: cameraCanvas.width,
+          height: cameraCanvas.height,
+          mime: "image/jpeg",
+          size: blob.size
+        };
+        if (capturedPreviewUrl) URL.revokeObjectURL(capturedPreviewUrl);
+        capturedPreviewUrl = URL.createObjectURL(blob);
+        capturedPreview.src = capturedPreviewUrl;
+        capturedPreview.hidden = false;
+        cameraPreview.hidden = true;
+        roiGuide.classList.add("hidden");
+        useCaptureBtn.disabled = false;
+        retakeBtn.classList.remove("hidden");
+        captureStatus.textContent = `拍照完成（${Math.round(blob.size / 1024)}KB），请确认清晰度后点击“确认照片”。`;
+      } catch (e) {
+        error.textContent = e instanceof Error ? e.message : "拍照失败，请重试。";
+      } finally {
+        isCapturing = false;
+        captureBtn.disabled = false;
+      }
+    }
+
+    function retakePhoto() {
+      clearCaptured();
+      if (!cameraStream) {
+        captureStatus.textContent = "请先打开摄像头。";
+        return;
+      }
+      cameraPreview.hidden = false;
+      roiGuide.classList.remove("hidden");
+      captureStatus.textContent = "请重新拍照。";
+    }
+
+    function validateForm(deviceType, usageMode) {
+      const hours = Number(byId("hoursPerDay").value);
+      const days = Number(byId("days").value);
+      const rate = Number(byId("landlordRate").value);
+      const cycles = byId("cycles").value ? Number(byId("cycles").value) : null;
+      const customName = byId("customDeviceName").value.trim();
+      if (!Number.isFinite(hours) || hours <= 0 || hours > 24) return "每天使用小时需要在 0 到 24 之间。";
+      if (!Number.isFinite(days) || days < 1 || days > 31) return "计费天数需要在 1 到 31 之间。";
+      if (!Number.isFinite(rate) || rate <= 0 || rate > 10) return "电价需要在 0 到 10 之间。";
+      if (deviceType === "CUSTOM" && !customName) return "请选择自定义设备名称。";
+      if (usageMode === "cycles" && (!Number.isInteger(cycles) || cycles <= 0)) return "洗衣机需要填写有效 cycles。";
+      return "";
+    }
+
+    async function blobToDataUrl(blob) {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("图片读取失败"));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function submitEstimate() {
+      error.textContent = "";
+      if (isCapturing) {
+        error.textContent = "拍照处理中，请稍后再提交。";
+        return;
+      }
+      const file = imageInput.files?.[0];
+      const imagePayload = capturedBlob || file;
+      if (!imagePayload) {
+        error.textContent = "请先上传图片或拍照。";
+        return;
+      }
+
+      const deviceType = byId("deviceType").value;
+      const usageMode = resolveUsageMode(deviceType);
+      const validationError = validateForm(deviceType, usageMode);
+      if (validationError) {
+        error.textContent = validationError;
+        return;
+      }
+
+      const hoursPerDay = Number(byId("hoursPerDay").value);
+      const days = Number(byId("days").value);
+      const landlordRate = Number(byId("landlordRate").value);
+      const cyclesRaw = byId("cycles").value.trim();
+      const cyclesValue = cyclesRaw ? Number(cyclesRaw) : null;
+      const customDeviceName = byId("customDeviceName").value.trim();
+
+      sessionStorage.setItem("prototype_form", JSON.stringify({
+        device_type: deviceType,
+        custom_device_name: customDeviceName,
+        hours_per_day: hoursPerDay,
+        days,
+        landlord_rate_yuan_per_kwh: landlordRate,
+        cycles: cyclesValue,
+        usage_mode: usageMode,
+        roi_x: ROI.x,
+        roi_y: ROI.y,
+        roi_w: ROI.w,
+        roi_h: ROI.h
+      }));
+
+      const fd = new FormData();
+      if (capturedBlob) {
+        fd.append("image", capturedBlob, "camera-capture.jpg");
+        fd.append("image_source", "camera");
+        if (captureMeta) {
+          fd.append("capture_width", String(captureMeta.width));
+          fd.append("capture_height", String(captureMeta.height));
+          fd.append("capture_mime", captureMeta.mime);
+          fd.append("capture_size_bytes", String(captureMeta.size));
+        }
+      } else {
+        fd.append("image", file, file?.name || "upload.jpg");
+        fd.append("image_source", "file");
+      }
+      fd.append("device_type", deviceType);
+      fd.append("custom_device_name", customDeviceName);
+      fd.append("hours_per_day", String(hoursPerDay));
+      fd.append("days", String(days));
+      fd.append("landlord_rate_yuan_per_kwh", String(landlordRate));
+      if (deviceType === "WASHING_MACHINE") {
+        fd.append("usage_mode", "cycles");
+        if (Number.isInteger(cyclesValue) && cyclesValue > 0) fd.append("cycles", String(cyclesValue));
+      } else if (deviceType === "REFRIGERATOR") {
+        fd.append("usage_mode", "always_on");
+      } else {
+        fd.append("usage_mode", "hours");
+      }
+      fd.append("roi_x", String(ROI.x));
+      fd.append("roi_y", String(ROI.y));
+      fd.append("roi_w", String(ROI.w));
+      fd.append("roi_h", String(ROI.h));
+
+      setSubmitting(true);
+      try {
+        const imageDataUrl = await blobToDataUrl(imagePayload);
+        sessionStorage.setItem("prototype_last_image_base64", imageDataUrl);
+
+        const res = await fetch("/api/v1/prototype/estimate", { method: "POST", body: fd });
+        const payload = await res.json();
+        if (!res.ok) {
+          error.textContent = prettyApiError(payload, "上传失败，请稍后重试。");
+          return;
+        }
+        if (!payload.request_id) {
+          error.textContent = "系统未返回请求编号，请重新提交。";
+          return;
+        }
+        sessionStorage.setItem("estimate_payload", JSON.stringify(payload));
+        stopCamera();
+        location.href = `/prototype/processing.html?request_id=${encodeURIComponent(payload.request_id)}`;
+      } catch (_) {
+        error.textContent = "网络异常，请检查连接后重试。";
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
+    openCameraBtn.addEventListener("click", openCamera);
+    captureBtn.addEventListener("click", captureFromCamera);
+    useCaptureBtn.addEventListener("click", () => {
+      if (!capturedBlob) {
+        error.textContent = "请先拍照。";
+        return;
+      }
+      stopCamera();
+      useCaptureBtn.disabled = true;
+      captureStatus.textContent = "已选择拍照图片，可直接提交识别。";
+    });
+    retakeBtn.addEventListener("click", retakePhoto);
+    imageInput.addEventListener("change", () => {
+      clearCaptured();
+      captureStatus.textContent = "已选择相册图片，可直接提交识别。";
+    });
+    window.addEventListener("beforeunload", stopCamera);
+    deviceTypeSelect.addEventListener("change", syncInputVisibility);
+    submitBtn.addEventListener("click", submitEstimate);
+
+    syncInputVisibility();
+  </script>
+</body>
+</html>
